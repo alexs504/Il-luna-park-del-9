@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IL LUNA PARK DI NOVE – ESCAPE ROOM DEL NUMERO 9 (v2 – 04/12/2026)</title>
+<!--
+  ESCAPE ROOM «IL LUNA PARK DI NOVE» – introduzione del numero 9 – classe prima
+  Versione 2 – 4 dicembre 2026: link Wordwall delle 3 bancarelle già inseriti; immagini definitive (nomi in IMMAGINI).
+  Versione 1 – 1 dicembre 2026.
+  - 15 bambini, 15 turni: 3 GIRI da 5 attrazioni (giro 1 FACILE, giro 2 MEDIO, giro 3 SFIDA).
+    A ogni turno la maestra può cambiare il livello (★ = livello consigliato per il giro).
+  - Dopo il giro 1 e il giro 2: L'INDOVINELLO DEL CLOWN per tutta la classe (risposta in coro).
+  - Finale: LO SPETTACOLO DI LUCI (3 domande lampo in coro, 3 + 3 + 3 = 9 luci).
+  - Errori: 1° errore «RIPROVA» con suggerimento, 2° errore aiuto visivo, 3° errore la soluzione
+    si mostra con un'animazione; il bambino riceve comunque il biglietto.
+  - Funziona senza internet (tranne i 3 giochi Wordwall delle bancarelle bonus, alla fine).
+  - Le immagini vanno messe NELLA STESSA CARTELLA di questo file, con i nomi indicati in IMMAGINI.
+    Finché un'immagine manca, il gioco usa un disegno sostitutivo.
+  - I link Wordwall si inseriscono dal PANNELLO DELLA MAESTRA (tasto ⚙ in basso a destra o tasto M)
+    oppure qui sotto in LINK_WORDWALL.
+-->
+<style>
+:root{
+  --notte:#160d3a; --notte2:#2d1b69; --oro:#ffc83d; --oro2:#f59e0b; --rosso:#ef4444; --verde:#22c55e;
+  --blu:#3b82f6; --viola:#8b5cf6; --rosa:#ec4899; --ciano:#22d3ee; --arancio:#fb923c; --ink:#1e1b2e;
+  --font:"Arial Rounded MT Bold","Trebuchet MS",Verdana,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);text-transform:uppercase;color:var(--ink);background:var(--notte);-webkit-user-select:none;user-select:none}
+button{font-family:inherit;text-transform:uppercase;cursor:pointer;border:none}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;background-size:cover;background-position:center}
+.screen.on{display:flex}
+/* sfondo disegnato: cielo di sera con stelle e festone di lampadine */
+.bgLuna{background-color:var(--notte);
+  background-image:
+    radial-gradient(circle at 50% 0,rgba(255,200,61,.95) 0 .9vh,transparent 1.1vh),
+    radial-gradient(1.5px 1.5px at 40px 60px,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 160px 120px,#fde68a 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 100px 190px,#fff 50%,transparent 51%),
+    radial-gradient(circle at 85% 15%,rgba(236,72,153,.35) 0,transparent 35%),
+    radial-gradient(circle at 10% 90%,rgba(139,92,246,.4) 0,transparent 40%),
+    linear-gradient(175deg,#2d1b69,#0d0726);
+  background-size:7vh 4vh,220px 220px,220px 220px,220px 220px,100% 100%,100% 100%,100% 100%;
+  background-repeat:repeat-x,repeat,repeat,repeat,no-repeat,no-repeat,no-repeat;
+  background-position:0 1vh,0 0,0 0,0 0,center,center,center;
+}
+.velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,7,38,.25),rgba(13,7,38,.55));pointer-events:none;z-index:0}
+
+/* ---------- pulsanti ---------- */
+.btn{font-size:3.4vh;font-weight:900;padding:1.6vh 3.2vh;border-radius:2.2vh;color:#fff;box-shadow:0 .8vh 0 rgba(0,0,0,.35);letter-spacing:.04em;transition:transform .08s}
+.btn:active{transform:translateY(.5vh);box-shadow:0 .3vh 0 rgba(0,0,0,.35)}
+.btn[disabled]{opacity:.4;cursor:default}
+.verde{background:var(--verde)}.rosso{background:var(--rosso)}.blu{background:var(--blu)}.viola{background:var(--viola)}.rosa{background:var(--rosa)}.arancio{background:var(--arancio)}
+.oro{background:var(--oro);color:var(--ink)}.bianco{background:#fff;color:var(--ink)}.ciano{background:var(--ciano);color:var(--ink)}
+.tondo{width:8vh;height:8vh;border-radius:50%;font-size:4vh;background:#fff;box-shadow:0 .6vh 0 rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;flex:none}
+.big{font-size:4.4vh;padding:2vh 4.4vh}
+.row{display:flex;gap:2.5vh;align-items:center;justify-content:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:2vh;align-items:center;justify-content:center}
+.trema{animation:trema .4s}
+@keyframes trema{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-1.5vh)}40%,80%{transform:translateX(1.5vh)}}
+@keyframes galleggia{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2vh)}}
+@keyframes pulsaS{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes lampeggia{50%{opacity:.35}}
+
+/* ---------- immagini e avatar ---------- */
+.avatar{display:flex;align-items:center;justify-content:center;flex:none}
+.avatar img,.avatar svg{max-width:100%;max-height:100%}
+.cornice{border-radius:50%;background:#fff;border:.7vh solid var(--oro);overflow:hidden;box-shadow:0 0 0 .5vh var(--rosa),0 .8vh 2vh rgba(0,0,0,.45)}
+.cornice img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;padding:6%}
+.cornice svg{width:88%;height:88%}
+
+/* ---------- copertina ---------- */
+#sIntro{align-items:center;justify-content:center}
+.introBox{position:relative;z-index:1;background:rgba(22,13,58,.9);border-radius:4vh;padding:3.5vh 5vh;max-width:94vw;box-shadow:0 0 6vh rgba(255,200,61,.35);border:.8vh solid var(--oro);display:flex;flex-direction:column;align-items:center;gap:2.4vh;color:#fff}
+.titolo{font-size:8.5vh;font-weight:900;color:#fff;text-align:center;line-height:1;text-shadow:0 .6vh 0 var(--rosa),0 0 3vh rgba(255,200,61,.8)}
+.titolo .nove{color:var(--oro)}
+.sottotitolo{font-size:3.4vh;color:var(--oro);letter-spacing:.2em;text-align:center;margin-top:1vh}
+.introRow{display:flex;gap:3vh;align-items:center}
+.fumetto{background:#fff;color:var(--ink);border:.5vh solid var(--ink);border-radius:3vh;padding:2vh 3vh;font-size:3.3vh;font-weight:900;line-height:1.3;position:relative}
+.fumetto.grande{font-size:3.1vh;max-width:56vw;padding:2.4vh 3.2vh}
+.scena{border-radius:3vh;overflow:hidden;border:.6vh solid rgba(255,255,255,.7);background:#0d0726}
+.scena img{width:100%;height:100%;object-fit:cover;max-width:none;max-height:none}
+
+/* ---------- mappa ---------- */
+.barraMappa{position:relative;z-index:2;display:flex;align-items:center;gap:2vh;padding:1.2vh 3vh;background:rgba(13,7,38,.78);color:#fff;height:12vh;flex:none;border-bottom:.4vh solid var(--oro)}
+.barraMappa .tit{font-size:4.2vh;font-weight:900;flex:1;line-height:1.05}
+.barraMappa .tit small{display:block;font-size:2.6vh;color:var(--oro)}
+.giroBadge{background:var(--oro);color:var(--ink);border-radius:2vh;padding:1vh 2.2vh;font-size:3vh;font-weight:900;text-align:center;line-height:1.1}
+.giroBadge small{display:block;font-size:2vh}
+#mapArea{position:relative;flex:1;overflow:hidden;z-index:1}
+.attr{position:absolute;transform:translate(-50%,-50%);width:27vh;height:27vh;border-radius:3.5vh;border:.7vh solid #fff;background-size:cover;background-position:center;padding:0;
+  box-shadow:0 1vh 2.5vh rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:12vh;overflow:visible}
+.attr .num{position:absolute;top:-2.2vh;left:-2.2vh;width:6.4vh;height:6.4vh;border-radius:50%;background:var(--rosa);color:#fff;font-size:3.8vh;font-weight:900;display:flex;align-items:center;justify-content:center;border:.45vh solid #fff;z-index:2}
+.attr .nome{position:absolute;top:100%;margin-top:1.3vh;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;border-radius:1.5vh;padding:.5vh 1.6vh;font-size:2.5vh;font-weight:900;color:var(--ink);box-shadow:0 .5vh 0 rgba(0,0,0,.3)}
+.attr .stelle{position:absolute;bottom:-1.6vh;left:50%;transform:translateX(-50%);display:flex;gap:.6vh;z-index:2}
+.attr .stelle i{width:3vh;height:3vh;border-radius:50%;background:#4b5563;border:.35vh solid #fff;font-style:normal;font-size:1.8vh;display:flex;align-items:center;justify-content:center}
+.attr .stelle i.on{background:var(--oro)}
+.attr.accesa{border-color:var(--oro);box-shadow:0 0 0 .6vh rgba(255,200,61,.5),0 0 5vh var(--oro);animation:pulsaA 1.5s infinite}
+@keyframes pulsaA{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+.attr.fatta{filter:grayscale(.75) brightness(.7)}
+.attr .spunta{position:absolute;top:-2.6vh;right:-2.6vh;font-size:5vh;z-index:3;filter:none}
+.turnoBanner{position:absolute;left:50%;top:3vh;transform:translateX(-50%);background:#fff;border-radius:3vh;padding:1.2vh 3.4vh;font-size:3.4vh;font-weight:900;white-space:nowrap;border:.5vh solid var(--rosa);box-shadow:0 .7vh 0 rgba(0,0,0,.3);z-index:3}
+#btnGranFinale{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;font-size:5vh;padding:2.6vh 5vh;animation:pulsaS 1.2s infinite}
+.tabellone{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:.8vh;padding:1.1vh;background:rgba(13,7,38,.82);flex:none;border-top:.4vh solid var(--oro)}
+.tabellone .lbl{color:#fff;font-size:2.2vh;margin-right:1vh;line-height:1.1;text-align:right}
+.tabellone .b{width:7.6vh;height:5.4vh;position:relative}
+.tabellone .b svg{width:100%;height:100%}
+.tabellone .b.corrente{animation:pulsaS 1s infinite}
+
+/* ---------- schermata attrazione ---------- */
+.barra{display:flex;align-items:center;gap:1.8vh;padding:1vh 2.5vh;background:rgba(13,7,38,.82);color:#fff;min-height:11vh;flex:none;border-bottom:.4vh solid var(--oro);position:relative;z-index:2}
+.badgeA{width:8.5vh;height:8.5vh;border-radius:2vh;background:var(--rosa);border:.5vh solid #fff;display:flex;align-items:center;justify-content:center;font-size:5vh;flex:none;background-size:cover;background-position:center}
+.hTitolo{font-size:3.6vh;font-weight:900;flex:1 1 auto;min-width:0;line-height:1.1}
+.hTitolo small{display:block;font-size:2.2vh;color:var(--oro)}
+.hBambino{font-size:2.8vh;font-weight:900;background:rgba(255,255,255,.14);padding:1vh 1.8vh;border-radius:1.6vh;white-space:nowrap}
+.hLivello{font-size:3.4vh;white-space:nowrap}
+@media (max-aspect-ratio: 16/10){ .hBambino .lbl{display:none} .hLivello{font-size:2.6vh}
+  .attr{width:22vh;height:22vh;font-size:10vh} .attr .nome{font-size:2.1vh;padding:.4vh 1.1vh} }
+.istruzione{display:flex;align-items:center;gap:2vh;padding:1.2vh 3vh .4vh;flex:none;position:relative;z-index:2}
+.istruzione .avatar{width:11vh;height:11vh}
+.istruzione .fumetto{flex:1}
+.pubblico{position:relative;z-index:2;align-self:center;background:var(--oro);color:var(--ink);font-size:2.5vh;font-weight:900;padding:.8vh 2.4vh;border-radius:3vh;box-shadow:0 .5vh 0 rgba(0,0,0,.3);margin:.6vh 0 0;text-align:center;max-width:92vw}
+#stage{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;padding:.8vh 2.5vh 1.6vh;min-height:0;z-index:1}
+.tasti{display:flex;gap:1.4vh;flex-wrap:wrap;justify-content:center}
+.tasti button{width:11vh;height:11vh;border-radius:2.2vh;background:#fff;font-size:6vh;font-weight:900;color:var(--ink);box-shadow:0 .7vh 0 rgba(0,0,0,.35)}
+.tasti button.sbagliato{background:#fecaca}
+.tasti button.giusto{background:var(--verde);color:#fff}
+.tasti button[disabled]{opacity:.45}
+.capito{animation:pulsaS 1s infinite}
+.frase{background:#fff;border-radius:2vh;padding:1vh 3vh;font-size:4.6vh;font-weight:900;box-shadow:0 .6vh 0 rgba(0,0,0,.3);white-space:nowrap}
+.striscia9{display:flex;gap:.9vh;background:#fff;padding:1.1vh;border-radius:2vh;box-shadow:0 .6vh 0 rgba(0,0,0,.3);flex:none}
+.striscia9 i{width:5.4vh;height:5.4vh;border-radius:50%;border:.45vh dashed #9ca3af;font-style:normal;font-size:2.6vh;font-weight:900;color:#9ca3af;display:flex;align-items:center;justify-content:center}
+.striscia9 i.piena{background:var(--rosso);border:.45vh solid #991b1b;color:#fff}
+.striscia9 i.manca{border-color:var(--verde);color:var(--verde);animation:lampeggia .7s infinite}
+.striscia9 i:nth-child(5){margin-right:1.4vh}
+.trasc{touch-action:none;cursor:grab}
+.fantasmaDrag{position:fixed;z-index:80;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(0 1.2vh 1.2vh rgba(0,0,0,.45))}
+.zonaOn{outline:.8vh dashed var(--oro);outline-offset:.4vh}
+
+/* --- 1. palloncini --- */
+.campoP{display:flex;gap:3vh;width:100%;flex:1;min-height:0;align-items:stretch}
+.carretto{flex:1.25;background:rgba(255,255,255,.12);border:.5vh solid rgba(255,255,255,.6);border-radius:3vh;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:1.2vh 1.6vh;padding:1.5vh;position:relative}
+.carretto .lbl,.manoBox .lbl{position:absolute;top:-2.2vh;left:2vh;background:#fff;border-radius:1.2vh;padding:.3vh 1.4vh;font-size:2.2vh;font-weight:900}
+.grappolo{width:18vh;height:23vh;background:none;padding:0;position:relative;transition:transform .2s}
+.grappolo svg{width:100%;height:100%;pointer-events:none}
+.grappolo.vuoto{visibility:hidden}
+.manoBox{flex:1;background:rgba(255,255,255,.92);border:.6vh dashed var(--rosa);border-radius:3vh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1.5vh;gap:1vh}
+.mano{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:.4vh;min-height:0}
+.mano .grappolo{width:13vh;height:17vh}
+.bimbo{font-size:9vh;line-height:1}
+.volaVia{position:fixed;z-index:85;pointer-events:none;transition:transform 1.4s ease-in,opacity 1.4s;font-size:6vh}
+
+/* --- 2. tamburo --- */
+.tendone{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6vh}
+.tamburo{width:46vh;height:42vh;position:relative}
+.tamburo svg{width:100%;height:100%;overflow:visible}
+.tamburo .pelle{transform-origin:50% 30%;transform-box:fill-box}
+.tamburo.colpo .pelle{animation:colpoP .18s}
+.tamburo.colpo .bacch{animation:colpoB .18s}
+@keyframes colpoP{50%{transform:scaleY(.8)}}
+@keyframes colpoB{50%{transform:rotate(18deg)}}
+.salto{position:absolute;left:50%;top:-2vh;width:6vh;height:6vh;margin-left:-3vh;border-radius:50%;background:var(--oro);border:.5vh solid #fff;animation:salta .7s ease-out forwards;pointer-events:none}
+@keyframes salta{0%{transform:translateY(0) scale(.5);opacity:1}60%{opacity:1}100%{transform:translateY(-14vh) scale(1.1);opacity:0}}
+.lato{display:flex;flex-direction:column;gap:2vh;align-items:center}
+
+/* --- 3. specchi --- */
+.salaSpecchi{display:flex;gap:3vh;align-items:flex-end;justify-content:center;flex:1;min-height:0;width:100%}
+.colSp{display:flex;flex-direction:column;align-items:center;gap:1.4vh}
+.vuole{min-width:11vh;height:9vh;padding:0 1.2vh;background:#fff;border-radius:2vh;border:.5vh solid var(--rosa);font-size:5.4vh;font-weight:900;display:flex;align-items:center;justify-content:center;gap:.6vh;box-shadow:0 .5vh 0 rgba(0,0,0,.3)}
+.vuole.parola{font-size:3.6vh}
+.vuole .dots{display:grid;gap:.5vh}
+.vuole .dots i{width:1.6vh;height:1.6vh;border-radius:50%;background:var(--rosso)}
+.specchio{width:20vh;height:30vh;border-radius:50% 50% 46% 46% / 40% 40% 36% 36%;border:1.6vh solid var(--oro2);outline:.5vh solid #fde68a;outline-offset:-2.2vh;
+  background:radial-gradient(ellipse at 30% 25%,#ffffff 0,#e0f2fe 30%,#93c5fd 70%,#a78bfa 100%);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1vh 2vh rgba(0,0,0,.45);position:relative;overflow:hidden}
+.specchio .cifra{font-size:19vh;font-weight:900;color:var(--notte2);line-height:1;transition:transform .35s;display:block;font-family:Arial,Helvetica,sans-serif}
+.specchio.storto{border-color:var(--rosso)}
+.specchio.ok{border-color:var(--verde)}
+.salaSpecchi.cinque .specchio{width:17vh;height:26vh}
+.salaSpecchi.cinque .specchio .cifra{font-size:16vh}
+
+/* --- 4. bilancia --- */
+.palestra{position:relative;width:100%;flex:1;min-height:0}
+.bilancia{position:absolute;left:0;right:0;top:0;bottom:15vh}
+.palo{position:absolute;left:50%;bottom:0;width:3vh;margin-left:-1.5vh;background:linear-gradient(90deg,#92400e,#d97706,#92400e);border-radius:1vh 1vh 0 0}
+.base{position:absolute;left:50%;bottom:0;width:22vh;height:3vh;margin-left:-11vh;background:#78350f;border-radius:1.5vh 1.5vh 0 0}
+.giogo{position:absolute;height:2.2vh;background:linear-gradient(180deg,#fbbf24,#b45309);border-radius:1.1vh;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.perno{position:absolute;width:4.4vh;height:4.4vh;border-radius:50%;background:#fde68a;border:.6vh solid #b45309;transform:translate(-50%,-50%);z-index:3}
+.piatto{position:absolute;width:30vh;transform:translateX(-50%);transition:top .6s cubic-bezier(.3,1.4,.5,1),left .6s cubic-bezier(.3,1.4,.5,1);display:flex;flex-direction:column;align-items:center}
+.piatto .pesi{width:30vh;min-height:4vh;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-items:flex-end;gap:.4vh;padding:0 .6vh;margin-bottom:-.2vh}
+.piatto .vassoio{width:30vh;height:2.4vh;background:linear-gradient(180deg,#e5e7eb,#9ca3af);border-radius:0 0 3vh 3vh;border:.3vh solid #4b5563}
+.piatto.zona{border-radius:2vh}
+.peso{height:6.4vh;border-radius:1.2vh 1.2vh .6vh .6vh;color:#fff;font-weight:900;font-size:3.4vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 .6vh;line-height:1;box-shadow:inset 0 -.8vh 0 rgba(0,0,0,.25),0 .4vh 0 rgba(0,0,0,.3);border:.3vh solid rgba(0,0,0,.35)}
+.peso .pp{display:flex;gap:.3vh;margin-top:.3vh}
+.peso .pp i{width:1vh;height:1vh;border-radius:50%;background:#fff}
+.p1{background:#3b82f6;width:5.4vh}.p2{background:#22c55e;width:7.6vh}.p3{background:#f97316;width:9.6vh}.p4{background:#a855f7;width:11vh}.p9{background:#ef4444;width:15vh;height:9vh;font-size:6vh}
+.scaffale{position:absolute;left:0;right:0;bottom:0;height:13vh;background:linear-gradient(180deg,#a16207,#713f12);border-radius:2vh;display:flex;align-items:center;justify-content:center;gap:1.2vh;padding:0 2vh;border:.4vh solid #422006}
+.scaffale .lbl{color:#fff;font-size:2.2vh;margin-right:1vh}
+.cartello{position:absolute;background:#fff;border-radius:1.6vh;padding:.6vh 1.6vh;font-size:3.2vh;font-weight:900;transform:translateX(-50%);white-space:nowrap;box-shadow:0 .5vh 0 rgba(0,0,0,.3);z-index:4}
+
+/* --- 5. biglietteria --- */
+.cassa{display:flex;gap:3vh;width:100%;flex:1;min-height:0;align-items:stretch}
+.casetta{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;background:repeating-linear-gradient(90deg,#ef4444 0 5vh,#fff 5vh 10vh);border-radius:3vh 3vh 2vh 2vh;border:.6vh solid #7f1d1d;padding:2vh;position:relative}
+.insegna{background:#fff;border:.6vh solid var(--oro2);border-radius:2vh;padding:1.2vh 2.4vh;text-align:center;font-size:3.2vh;font-weight:900;box-shadow:0 .6vh 0 rgba(0,0,0,.3)}
+.insegna .prezzo{font-size:8vh;color:var(--rosso);line-height:1}
+.insegna .dots{display:flex;gap:.6vh;justify-content:center;margin-top:.6vh}
+.insegna .dots i{width:2vh;height:2vh;border-radius:50%;background:var(--oro2)}
+.bancone{flex:1.3;background:linear-gradient(180deg,#b45309,#78350f);border-radius:3vh;border:.6vh solid #451a03;display:flex;flex-direction:column;position:relative;padding:1.6vh}
+.bancone .lbl{color:#fff;font-size:2.4vh;font-weight:900;text-align:center}
+.banco{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:1vh;border:.5vh dashed rgba(255,255,255,.7);border-radius:2vh;margin:.8vh 0;min-height:11vh}
+#contaG .striscia9 i{width:4.2vh;height:4.2vh;font-size:2vh}
+.borsello{display:flex;flex-wrap:wrap;justify-content:center;gap:1vh;background:rgba(255,255,255,.15);border-radius:2vh;padding:1.2vh}
+.gettone{width:8.6vh;height:8.6vh;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7cc,#fcd34d 45%,#d97706);border:.5vh solid #92400e;color:#78350f;font-weight:900;font-size:4.6vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.95;padding:0;box-shadow:0 .5vh 0 rgba(0,0,0,.35)}
+.gettone .gp{display:flex;flex-wrap:wrap;justify-content:center;gap:.25vh;width:6vh;margin-top:.3vh}
+.gettone .gp i{width:1.1vh;height:1.1vh;border-radius:50%;background:#78350f}
+.gettone.fisso{outline:.5vh solid #fff;opacity:.92;cursor:default}
+.gettone.g5{width:10vh;height:10vh}
+.bigliettoStampa{position:absolute;left:50%;top:50%;width:36vh;transform:translate(-50%,-50%) scale(.2);opacity:0;transition:all .7s cubic-bezier(.3,1.5,.5,1);z-index:6}
+.bigliettoStampa.on{transform:translate(-50%,-50%) scale(1);opacity:1}
+
+/* ---------- finale ---------- */
+#sFinale{color:#fff}
+.finaleBox{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;gap:4vh;padding:2vh 3vh}
+.ruotaBox{width:62vh;height:72vh;flex:none}
+.ruotaBox svg{width:100%;height:100%}
+.ruotaBox .giro{transform-origin:200px 190px;transform-box:view-box}
+.ruotaBox.gira .giro{animation:gira 6s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.cabina{transition:fill .5s}
+.domandaBox{flex:1;max-width:80vh;display:flex;flex-direction:column;align-items:center;gap:2.2vh}
+.domanda{background:#fff;color:var(--ink);border-radius:3vh;padding:2.2vh 3vh;font-size:4.2vh;font-weight:900;text-align:center;border:.7vh solid var(--oro);line-height:1.25}
+.lampo{min-height:22vh;display:flex;align-items:center;justify-content:center;gap:2vh;font-size:16vh;font-weight:900;color:var(--oro);text-shadow:0 .8vh 0 var(--rosa)}
+.lampo .dots9{display:grid;grid-template-columns:repeat(3,6vh);gap:1.4vh}
+.lampo .dots9 i{width:6vh;height:6vh;border-radius:50%;background:var(--oro)}
+.luci{display:grid;grid-template-columns:repeat(3,7vh);gap:1.4vh;background:rgba(0,0,0,.35);padding:1.6vh;border-radius:2vh}
+.luci i{width:7vh;height:7vh;border-radius:50%;background:#374151;border:.5vh solid #6b7280;transition:all .4s}
+.luci i.on{background:radial-gradient(circle at 35% 30%,#fff,#ffc83d 50%,#f59e0b);border-color:#fff;box-shadow:0 0 3vh #ffc83d}
+.scrittaSalvo{font-size:8vh;font-weight:900;color:var(--oro);text-shadow:0 .7vh 0 var(--rosa),0 0 3vh #fff;text-align:center;line-height:1.05}
+
+/* ---------- fine: carta del 9 ---------- */
+#sFine{align-items:center;justify-content:flex-start;padding:2vh 3vh;gap:1.6vh;color:#fff;overflow:auto}
+#sFine > *{position:relative;z-index:1}
+#sFine h1{margin:0;font-size:6.6vh;color:var(--oro);text-shadow:0 .5vh 0 var(--rosa)}
+.carte9{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vh;width:min(150vh,96vw)}
+.carta9{background:#fff;color:var(--ink);border-radius:2.4vh;padding:1.2vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;min-height:19vh;text-align:center;border:.5vh solid var(--oro)}
+.carta9 .vis{font-size:8.5vh;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;gap:1vh}
+.carta9 .txt{font-size:2.3vh;font-weight:900}
+.pallini9{display:flex;gap:1.4vh}
+.pallini9 .g{display:grid;grid-template-columns:repeat(2,3vh);gap:.6vh}
+.pallini9 i{width:3vh;height:3vh;border-radius:50%;background:var(--rosso)}
+.tris{display:grid;grid-template-columns:repeat(3,4vh);grid-template-rows:repeat(3,4vh)}
+.tris i{border:.35vh solid var(--ink);font-style:normal;font-size:3vh;display:flex;align-items:center;justify-content:center}
+.bancarelle{display:flex;gap:2vh;flex-wrap:wrap;justify-content:center}
+.bancarelle .btn{font-size:3vh}
+.notaWW{font-size:2vh;color:#fde68a;text-transform:none}
+
+/* ---------- overlay, toast ---------- */
+#ovl{position:fixed;inset:0;background:rgba(13,7,38,.72);display:none;align-items:center;justify-content:center;z-index:50}
+#ovl.on{display:flex}
+.carta{background:#fff;border-radius:4vh;padding:3vh 5vh;max-width:92vw;max-height:94vh;overflow:auto;text-align:center;border:1vh solid var(--oro);box-shadow:0 0 6vh rgba(255,200,61,.5);display:flex;flex-direction:column;align-items:center;gap:1.8vh}
+.carta h2{margin:0;font-size:5vh;color:var(--notte2)}
+.carta p{margin:0;font-size:3.3vh;font-weight:900;line-height:1.3}
+.carta .nota{font-size:2.2vh;font-weight:400;text-transform:none;color:#475569}
+.consigliato{outline:.7vh solid var(--oro);outline-offset:.5vh}
+.consigliato::after{content:" ★"}
+.biglietto{width:42vh;max-width:70vw}
+.biglietto svg{width:100%;height:auto}
+.indovinello{font-size:4.4vh!important;color:var(--viola);max-width:70vw}
+.soluzione{font-size:13vh;font-weight:900;color:var(--rosso);line-height:1;display:flex;align-items:center;gap:2vh}
+#toast{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:#fff;border:.7vh solid var(--verde);border-radius:3vh;padding:2vh 4vh;font-size:4vh;font-weight:900;z-index:60;transition:all .25s;display:flex;align-items:center;gap:2vh;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast.ko{border-color:var(--arancio)}
+#toast .em{font-size:7vh}
+#coriandoli{position:fixed;inset:0;pointer-events:none;z-index:70}
+.ingranaggio{position:fixed;right:1.5vh;bottom:1.5vh;z-index:40;width:6vh;height:6vh;font-size:3.2vh;opacity:.6}
+.pannello{align-items:stretch;text-transform:none;text-align:left;min-width:70vw}
+.pannello h2{text-transform:uppercase}
+.pannello label{font-size:2.3vh;font-weight:700}
+.pannello input[type=text]{font-size:2.3vh;padding:1vh;border-radius:1vh;border:.3vh solid #94a3b8;width:100%}
+.pannello .vai{display:flex;gap:1vh;flex-wrap:wrap}
+.pannello .vai button{font-size:2.2vh;padding:1vh 1.4vh;border-radius:1.2vh;font-weight:900;background:var(--viola);color:#fff}
+.pannello .btn{font-size:2.4vh;padding:1.2vh 2vh}
+</style>
+</head>
+<body>
+
+<!-- COPERTINA -->
+<section id="sIntro" class="screen bgLuna on">
+  <div class="introBox">
+    <div>
+      <div class="titolo">IL LUNA PARK DI <span class="nove">NOVE</span></div>
+      <div class="sottotitolo">ESCAPE ROOM DEL NUMERO 9</div>
+    </div>
+    <div class="introRow">
+      <div class="avatar cornice" data-img="nove" style="width:28vh;height:28vh"></div>
+      <div class="fumetto grande" id="introMsg">CIAO BAMBINI! SONO NOVE, IL PALLONCINO CUSTODE DEL LUNA PARK. GUARDATEMI BENE: HO UNA TESTA TONDA IN ALTO E UNO SPAGO CHE SCENDE. SONO FATTO COME IL NUMERO 9! STANOTTE UN COLPO DI VENTO HA SPENTO TUTTE LE GIOSTRE. PER RIACCENDERLE SERVONO 15 BIGLIETTI D'ORO, UNO PER OGNUNO DI VOI. MI AIUTATE?</div>
+      <div class="avatar scena" data-img="spento" style="width:30vh;height:30vh"></div>
+    </div>
+    <div class="row">
+      <button class="btn oro big" id="btnAscoltaIntro">🔊 ASCOLTA</button>
+      <button class="btn verde big" id="btnParti">🎠 ENTRIAMO!</button>
+      <button class="btn blu big hidden" id="btnContinua">↻ CONTINUA</button>
+    </div>
+  </div>
+</section>
+
+<!-- MAPPA DEL LUNA PARK -->
+<section id="sMappa" class="screen bgLuna" data-bg="sfondo">
+  <div class="velo"></div>
+  <div class="barraMappa">
+    <div class="avatar cornice" data-img="nove" style="width:9vh;height:9vh"></div>
+    <div class="tit">IL LUNA PARK DI NOVE<small id="mappaSotto"></small></div>
+    <div class="giroBadge" id="giroBadge"></div>
+  </div>
+  <div id="mapArea"></div>
+  <div class="tabellone" id="tabellone"></div>
+</section>
+
+<!-- ATTRAZIONE -->
+<section id="sGioco" class="screen bgLuna" data-bg="sfondo">
+  <div class="velo" style="background:rgba(13,7,38,.6)"></div>
+  <header class="barra">
+    <div class="badgeA" id="hIcona"></div>
+    <div class="hTitolo" id="hTitolo"></div>
+    <div class="hBambino" id="hBambino"></div>
+    <div class="hLivello" id="hLivello"></div>
+    <button class="tondo" id="hMappa" title="TORNA ALLA MAPPA">🗺️</button>
+  </header>
+  <div class="istruzione">
+    <div class="avatar cornice" data-img="nove"></div>
+    <div class="fumetto" id="istr"></div>
+    <button class="tondo" id="btnAscolta" style="width:10vh;height:10vh;font-size:5vh">🔊</button>
+  </div>
+  <div class="pubblico" id="pubblico"></div>
+  <main id="stage"></main>
+</section>
+
+<!-- GRAN FINALE: LO SPETTACOLO DI LUCI -->
+<section id="sFinale" class="screen bgLuna" data-bg="acceso">
+  <div class="velo"></div>
+  <div class="finaleBox">
+    <div class="ruotaBox" id="ruotaBox"></div>
+    <div class="domandaBox" id="domandaBox"></div>
+  </div>
+</section>
+
+<!-- FINE: LA CARTA DEL 9 -->
+<section id="sFine" class="screen bgLuna" data-bg="acceso">
+  <div class="velo" style="position:fixed;background:rgba(13,7,38,.6)"></div>
+  <h1>IL LUNA PARK È SALVO!</h1>
+  <div class="introRow">
+    <div class="avatar cornice" data-img="nove" style="width:15vh;height:15vh"></div>
+    <div class="fumetto grande" id="fineMsg">GRAZIE BAMBINI! CON I VOSTRI 15 BIGLIETTI D'ORO LE GIOSTRE GIRANO DI NUOVO. ECCO LA CARTA D'IDENTITÀ DEL NUMERO 9!</div>
+    <button class="tondo" id="btnAscoltaFine" style="width:10vh;height:10vh;font-size:5vh">🔊</button>
+  </div>
+  <div class="carte9" id="carte9"></div>
+  <div class="col" style="gap:1vh">
+    <div style="font-size:3vh;font-weight:900;color:var(--oro)">🎪 LE BANCARELLE BONUS</div>
+    <div class="bancarelle" id="bancarelle"></div>
+    <div class="notaWW" id="notaWW"></div>
+  </div>
+  <button class="btn blu" id="btnFineMappa">🗺️ TORNA ALLA MAPPA</button>
+</section>
+
+<div id="ovl"></div>
+<div id="toast"></div>
+<canvas id="coriandoli"></canvas>
+<button class="tondo ingranaggio" id="btnMaestra" title="PANNELLO DELLA MAESTRA (TASTO M)">⚙</button>
+
+<script>
+'use strict';
+/* =====================================================================
+   CONFIGURAZIONE – la maestra può modificare questi valori
+   ===================================================================== */
+const LINK_WORDWALL = {
+  ruota:    'https://wordwall.net/it/resource/125461302?wwmethod=link&wwref=ufcoua77z8o2zp9y9p89',   // bancarella bonus 1 – «LA RUOTA DEL LUNA PARK» (Ruota della fortuna)
+  frutta:   'https://wordwall.net/it/resource/125461026?wwmethod=link&wwref=p7qg66icutjbmzlcvcvw',   // bancarella bonus 2 – «IL 9 AL VOLO» (Frutta volante)
+  verofalso:'https://wordwall.net/it/resource/125461520?wwmethod=link&wwref=zyccb6w6w4fdrcsj743t'    // bancarella bonus 3 – «VERO O FALSO AL LUNA PARK» (Vero o falso)
+};
+const IMMAGINI = {   // file nella stessa cartella di questo HTML (nomi come nella cartella «Il Luna Park di Nove»)
+  sfondo:'1. sfondo_lunapark.png', nove:'2. nove_palloncino.png', spento:'3. lunapark_spento.png', acceso:'4. lunapark_acceso.png',
+  att1:'5. attrazione_1_palloncini.png', att2:'6. attrazione_2_tamburo.png', att3:'7. attrazione_3_specchi.png',
+  att4:'8. attrazione_4_bilancia..png', att5:'9. attrazione_5_biglietteria.png', clown:'10. clown..png'
+};
+
+/* =====================================================================
+   DATI DELLE ATTRAZIONI
+   ===================================================================== */
+const ATTR = [
+  {nome:'IL VENDITORE DI PALLONCINI',  tipo:'palloncini',   icona:'🎈', col:'#ec4899', pos:[12,57],
+   pubblico:'👀 PUBBLICO: CONTATE IN SILENZIO I PALLONCINI NELLA MANO DEL CLIENTE'},
+  {nome:'IL TAMBURO DEL CIRCO',        tipo:'tamburo',      icona:'🥁', col:'#ef4444', pos:[32,34],
+   pubblico:'🤫 PUBBLICO: SILENZIO! CONTATE I COLPI CON LE DITA, SENZA PARLARE'},
+  {nome:'LA CASA DEGLI SPECCHI MATTI', tipo:'specchi',      icona:'🪞', col:'#3b82f6', pos:[50,60],
+   pubblico:'☝️ PUBBLICO: CON IL DITO DISEGNATE NELL\'ARIA IL 9 GIUSTO: PRIMA LA TESTA, POI LO SPAGO'},
+  {nome:'LA BILANCIA DEL FORZUTO',     tipo:'bilancia',     icona:'⚖️', col:'#f97316', pos:[67,34],
+   pubblico:'🙌 PUBBLICO: CON LE BRACCIA FATE LA BILANCIA! DA CHE PARTE PENDE?'},
+  {nome:'LA BIGLIETTERIA',             tipo:'biglietteria', icona:'🎟️', col:'#22c55e', pos:[88,57],
+   pubblico:'🗣️ PUBBLICO: CONTATE I GETTONI SOTTOVOCE, INSIEME AL BAMBINO'}
+];
+const TOT_BAMBINI = 15;
+const LIVELLI = ['', 'FACILE', 'MEDIO', 'SFIDA'];
+const STELLE = l => '⭐'.repeat(l);
+const INDOVINELLI = [
+  [ {t:'SONO IL NUMERO CHE VIENE SUBITO DOPO L\'8. CHI SONO?', s:'9'},
+    {t:'HO UNA TESTA TONDA IN ALTO E UNO SPAGO CHE SCENDE. CHE NUMERO SONO?', s:'9'} ],
+  [ {t:'HO 5 PALLONCINI IN UNA MANO E 4 PALLONCINI NELL\'ALTRA. QUANTI PALLONCINI HO?', s:'9', v:'5 E 4 FANNO 9'},
+    {t:'AVEVO 9 PALLONCINI. UNO È VOLATO VIA! QUANTI NE HO ADESSO?', s:'8', v:'UNO IN MENO DI 9 È 8'} ]
+];
+
+/* =====================================================================
+   UTILITÀ
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random()*n);
+const tra = (a,b) => a + rnd(b-a+1);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a => a[rnd(a.length)];
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const somma = a => a.reduce((x,y)=>x+y,0);
+let GEN = 0;                       // cambia a ogni schermata: ferma le animazioni rimaste indietro
+const vivo = g => g===GEN;
+// scompone n in parti scelte tra i valori ammessi (es. 9 con 1,2,3)
+function scomponi(n, valori){
+  for(let t=0;t<200;t++){ const p=[]; let r=n;
+    while(r>0){ const ok=valori.filter(v=>v<=r); if(!ok.length) break; const v=pick(ok); p.push(v); r-=v; }
+    if(r===0) return p; }
+  return Array(n).fill(1);
+}
+// cerca un gruppo di valori (presi dall'elenco) che fa esattamente n
+function trovaSomma(lista, n){
+  const idx=[]; let best=null;
+  (function cerca(i, s){ if(best) return; if(s===n){ best=idx.slice(); return; } if(i>=lista.length || s>n) return;
+    idx.push(i); cerca(i+1, s+lista[i]); idx.pop(); cerca(i+1, s); })(0,0);
+  return best;
+}
+function dotsHtml(n, cls=''){ return `<span class="${cls}">${'<i></i>'.repeat(n)}</span>`; }
+function striscia(n, mancanti=false){
+  let h='<div class="striscia9">';
+  for(let k=1;k<=9;k++) h+=`<i class="${k<=n?'piena':(mancanti?'manca':'')}">${k<=n?'':k}</i>`;
+  return h+'</div>';
+}
+
+/* ---------- stato (salvato nel browser per non perdere i progressi) ---------- */
+const CHIAVE = 'escape9_lunapark_nove_v1';
+function statoNuovo(){
+  return {turno:0, fatte:[0,0,0,0,0], indovinelli:[false,false], finito:false,
+          voce:true, autoLettura:true, voceNove:'', links:Object.assign({},LINK_WORDWALL)};
+}
+let S = statoNuovo();
+function salva(){ try{ localStorage.setItem(CHIAVE, JSON.stringify(S)); }catch(e){} }
+function carica(){
+  try{ const t=localStorage.getItem(CHIAVE); if(t){ const o=JSON.parse(t); S=Object.assign(statoNuovo(),o);
+       const l=Object.assign({},LINK_WORDWALL); Object.keys(o.links||{}).forEach(k=>{ if(o.links[k]) l[k]=o.links[k]; }); S.links=l; return true; } }catch(e){}
+  return false;
+}
+const giro = () => Math.min(3, Math.floor(S.turno/5)+1);
+const bambino = () => Math.min(S.turno+1, TOT_BAMBINI);
+
+/* ---------- immagini con sostituto disegnato ---------- */
+const IMG_OK = {};
+function precarica(){
+  Object.entries(IMMAGINI).forEach(([k,nome])=>{
+    const im=new Image(); im.onload=()=>{ IMG_OK[k]=nome; idrata(document); }; im.src=nome;
+  });
+}
+function idrata(root){
+  root.querySelectorAll('[data-img]').forEach(el=>{
+    const k=el.dataset.img, ok=IMG_OK[k];
+    const modo=(ok?'img:':'svg:')+k;
+    if(el.dataset.fatto===modo) return;
+    if(ok) el.innerHTML=`<img src="${ok}" alt="">`;
+    else if(SOSTITUTI[k]) el.innerHTML=SOSTITUTI[k]();
+    else return;
+    el.dataset.fatto=modo;
+  });
+  root.querySelectorAll('[data-ico]').forEach(el=>{ el.style.display = IMG_OK[el.dataset.ico] ? 'none' : ''; });
+  const conBg=[...root.querySelectorAll('[data-bg]')]; if(root.dataset && root.dataset.bg) conBg.push(root);
+  conBg.forEach(el=>{ const ok=IMG_OK[el.dataset.bg]; if(ok){ el.style.backgroundImage=`url("${ok}")`; el.style.backgroundSize='cover'; el.style.backgroundRepeat='no-repeat'; el.style.backgroundPosition='center'; } });
+}
+
+/* =====================================================================
+   DISEGNI SVG
+   ===================================================================== */
+let ID_SVG=0;
+function svgNove(){   // il palloncino NOVE: testa tonda in alto, spago che scende come il 9
+  const id='gN'+(++ID_SVG);
+  return `<svg viewBox="0 0 100 120"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fca5a5"/><stop offset=".5" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></radialGradient></defs>
+    <path d="M72 64 C82 80 80 98 66 114" fill="none" stroke="#1e1b2e" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="48" cy="40" r="32" fill="url(#${id})" stroke="#7f1d1d" stroke-width="2.5"/>
+    <path d="M68 62 l8 6 l-9 2 z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.5"/>
+    <ellipse cx="36" cy="26" rx="7" ry="4.5" fill="#fff" opacity=".55" transform="rotate(-30 36 26)"/>
+    <circle cx="38" cy="38" r="5" fill="#fff"/><circle cx="58" cy="38" r="5" fill="#fff"/>
+    <circle cx="39" cy="39" r="2.6" fill="#1e1b2e"/><circle cx="59" cy="39" r="2.6" fill="#1e1b2e"/>
+    <path d="M37 50 Q48 60 59 50" fill="none" stroke="#1e1b2e" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="31" cy="48" r="3.5" fill="#fda4af" opacity=".8"/><circle cx="65" cy="48" r="3.5" fill="#fda4af" opacity=".8"/></svg>`;
+}
+function svgClown(){
+  return `<svg viewBox="0 0 100 100"><circle cx="18" cy="42" r="15" fill="#22c55e"/><circle cx="82" cy="42" r="15" fill="#22c55e"/>
+    <circle cx="50" cy="52" r="34" fill="#fff" stroke="#1e1b2e" stroke-width="2"/>
+    <path d="M30 22 L50 -6 L70 22 Z" fill="#8b5cf6" stroke="#1e1b2e" stroke-width="2"/><circle cx="50" cy="-4" r="5" fill="#ffc83d"/>
+    <path d="M30 40 q6 -8 12 0 M58 40 q6 -8 12 0" fill="none" stroke="#1e1b2e" stroke-width="3"/>
+    <circle cx="50" cy="55" r="9" fill="#ef4444"/>
+    <path d="M30 66 Q50 88 70 66" fill="#ef4444" stroke="#1e1b2e" stroke-width="2"/></svg>`;
+}
+function svgRuota(accese=[], spenta=false){   // ruota panoramica con 9 cabine
+  const cx=200, cy=190, R=150;
+  let raggi='', cab='';
+  for(let k=0;k<9;k++){
+    const a=-Math.PI/2 + k*2*Math.PI/9, x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+    raggi+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e5e7eb" stroke-width="5"/>`;
+    const on=accese.includes(k);
+    cab+=`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#9ca3af"/>
+      <rect class="cabina" id="cab${k}" x="${(x-22).toFixed(1)}" y="${(y+4).toFixed(1)}" width="44" height="34" rx="9" fill="${on?'#ffc83d':(spenta?'#4b5563':'#6b7280')}" stroke="#fff" stroke-width="3"/>
+      <text x="${x.toFixed(1)}" y="${(y+30).toFixed(1)}" text-anchor="middle" font-size="22" font-weight="900" fill="#1e1b2e" font-family="Arial">${k+1}</text></g>`;
+  }
+  return `<svg viewBox="0 0 400 460">
+    <path d="M200 190 L110 440 M200 190 L290 440" stroke="#a1a1aa" stroke-width="14" stroke-linecap="round"/>
+    <rect x="80" y="430" width="240" height="22" rx="8" fill="#52525b"/>
+    <g class="giro"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${spenta?'#6b7280':'#f472b6'}" stroke-width="8"/>
+    <circle cx="${cx}" cy="${cy}" r="${R-40}" fill="none" stroke="${spenta?'#6b7280':'#a78bfa'}" stroke-width="5"/>${raggi}${cab}</g>
+    <circle cx="${cx}" cy="${cy}" r="20" fill="#ffc83d" stroke="#fff" stroke-width="4"/></svg>`;
+}
+function svgScena(acceso){
+  return `<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;background:${acceso?'#2d1b69':'#111827'}">
+    <g transform="translate(30,10) scale(.85)">${svgRuota(acceso?[0,1,2,3,4,5,6,7,8]:[], !acceso).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>
+    <text x="200" y="385" text-anchor="middle" font-size="34" font-weight="900" fill="${acceso?'#ffc83d':'#6b7280'}" font-family="Arial">${acceso?'TUTTO ACCESO!':'TUTTO SPENTO…'}</text></svg>`;
+}
+const SOSTITUTI = { nove:svgNove, clown:svgClown, spento:()=>svgScena(false), acceso:()=>svgScena(true) };
+
+function svgBiglietto(n, stato){   // stato: 'fatto' | 'corrente' | 'futuro'
+  const oro = stato==='fatto';
+  return `<svg viewBox="0 0 120 80"><path d="M6 6 H114 V30 a10 10 0 0 0 0 20 V74 H6 V50 a10 10 0 0 0 0 -20 Z"
+    fill="${oro?'#ffc83d':'rgba(255,255,255,.12)'}" stroke="${oro?'#fff':(stato==='corrente'?'#ffc83d':'#9ca3af')}" stroke-width="5" stroke-dasharray="${oro?'0':'8 6'}"/>
+    ${oro?'<path d="M24 22 l4 9 l10 1 l-7 7 l2 10 l-9 -5 l-9 5 l2 -10 l-7 -7 l10 -1 z" fill="#fff"/>':''}
+    <text x="${oro?78:60}" y="54" text-anchor="middle" font-size="36" font-weight="900" fill="${oro?'#7c2d12':'#fff'}" font-family="Arial">${n}</text></svg>`;
+}
+function svgBigliettoGrande(n){
+  return `<svg viewBox="0 0 300 150"><path d="M8 8 H292 V55 a20 20 0 0 0 0 40 V142 H8 V95 a20 20 0 0 0 0 -40 Z" fill="#ffc83d" stroke="#b45309" stroke-width="6"/>
+    <rect x="30" y="26" width="240" height="98" rx="10" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="150" y="68" text-anchor="middle" font-size="28" font-weight="900" fill="#7c2d12" font-family="Arial">BIGLIETTO D'ORO</text>
+    <text x="150" y="112" text-anchor="middle" font-size="40" font-weight="900" fill="#7c2d12" font-family="Arial">★ N. ${n} ★</text></svg>`;
+}
+const COL_P = ['#ef4444','#3b82f6','#22c55e','#eab308','#a855f7','#f97316','#ec4899','#14b8a6'];
+const POS_G = {1:[[50,30]],2:[[36,32],[64,32]],3:[[28,38],[50,24],[72,38]],4:[[30,42],[70,42],[40,20],[60,20]],5:[[24,44],[50,42],[76,44],[37,20],[63,20]]};
+function svgGrappolo(n, base=0){
+  const p=POS_G[n]||POS_G[5]; let fili='', pal='';
+  p.forEach(([x,y],k)=>{ const c=COL_P[(base+k)%COL_P.length];
+    fili+=`<path d="M${x} ${y+15} Q${(x+50)/2} ${y+50} 50 108" fill="none" stroke="#e5e7eb" stroke-width="1.8"/>`;
+    pal+=`<ellipse cx="${x}" cy="${y}" rx="13" ry="15" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><ellipse cx="${x-4}" cy="${y-6}" rx="3.5" ry="2.5" fill="#fff" opacity=".6"/><path d="M${x-2.5} ${y+15} h5 l-2.5 3 z" fill="${c}"/>`; });
+  return `<svg viewBox="0 0 100 120">${fili}${pal}<circle cx="50" cy="108" r="4" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/></svg>`;
+}
+function svgPalloncinoNum(n, base=0){
+  const c=COL_P[base%COL_P.length];
+  return `<svg viewBox="0 0 100 120"><path d="M50 82 Q56 98 50 116" fill="none" stroke="#e5e7eb" stroke-width="2.2"/>
+    <ellipse cx="50" cy="44" rx="34" ry="38" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="2"/><ellipse cx="38" cy="26" rx="8" ry="5" fill="#fff" opacity=".5" transform="rotate(-30 38 26)"/>
+    <path d="M46 82 h8 l-4 5 z" fill="${c}"/>
+    <text x="50" y="62" text-anchor="middle" font-size="50" font-weight="900" fill="#fff" stroke="#1e1b2e" stroke-width="2" font-family="Arial">${n}</text></svg>`;
+}
+function svgTamburo(){
+  let corde=''; for(let k=0;k<8;k++){ const x=26+k*21; corde+=`<path d="M${x} 62 L${x+10.5} 128 L${x+21} 62" fill="none" stroke="#fde68a" stroke-width="3"/>`; }
+  return `<svg viewBox="0 0 220 200">
+    <g class="bacch" style="transform-origin:150px 20px;transform-box:view-box"><line x1="150" y1="20" x2="110" y2="52" stroke="#78350f" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="52" r="8" fill="#fff"/></g>
+    <rect x="20" y="62" width="180" height="70" fill="#dc2626"/>
+    <rect x="20" y="62" width="180" height="10" fill="#1d4ed8"/><rect x="20" y="124" width="180" height="10" fill="#1d4ed8"/>${corde}
+    <ellipse cx="110" cy="134" rx="90" ry="22" fill="#991b1b"/><rect x="20" y="62" width="180" height="72" fill="none"/>
+    <ellipse class="pelle" cx="110" cy="62" rx="90" ry="22" fill="#fef3c7" stroke="#1d4ed8" stroke-width="6"/></svg>`;
+}
+
+/* =====================================================================
+   SUONI E VOCE
+   ===================================================================== */
+let AC=null;
+function ac(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} return AC; }
+function nota(f,d,tipo='sine',vol=.15,rit=0,f2=null){
+  const a=ac(); if(!a) return;
+  const t=a.currentTime+rit, o=a.createOscillator(), g=a.createGain();
+  o.type=tipo; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.05);
+}
+function colpoTamburo(){
+  const a=ac(); if(!a) return;
+  nota(160,.35,'sine',.7,0,45);
+  try{ const len=a.sampleRate*.12, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+    const s=a.createBufferSource(), g=a.createGain(); g.gain.value=.35; s.buffer=buf; s.connect(g); g.connect(a.destination); s.start(); }catch(e){}
+}
+const SND = {
+  ok(){ nota(523,.15,'triangle'); nota(659,.15,'triangle',.18,.12); nota(784,.15,'triangle',.18,.24); nota(1047,.3,'triangle',.2,.36); },
+  ko(){ nota(260,.22,'sawtooth',.08); nota(200,.3,'sawtooth',.08,.18); },
+  pop(){ nota(900,.08,'square',.06,0,300); },
+  click(){ nota(1200,.04,'square',.04); },
+  moneta(){ nota(1320,.08,'triangle',.12); nota(1760,.15,'triangle',.12,.07); },
+  peso(){ nota(140,.18,'triangle',.25,0,90); },
+  specchio(){ nota(1500,.12,'sine',.08,0,2200); },
+  luce(){ [784,988,1175].forEach((f,i)=>nota(f,.18,'triangle',.15,i*.09)); },
+  biglietto(){ nota(600,.5,'sawtooth',.05,0,1400); nota(1568,.3,'triangle',.15,.5); },
+  fanfara(){ [523,523,523,659,784,659,784,1047].forEach((f,i)=>nota(f,.22,'triangle',.2,i*.16)); },
+  giostra(){ [659,784,880,784,659,587,659,523].forEach((f,i)=>nota(f,.25,'triangle',.13,i*.22)); }
+};
+
+const PREF_VOCI = [/Isabella.*Natural/i, /Elsa.*Natural/i, /Diego.*Natural/i, /Giuseppe.*Natural/i, /italiano.*Natural/i, /^Google italiano$/i, /Federica/i, /Alice/i, /Elsa/i, /Luca/i, /Cosimo/i];
+let VOCI_IT = [];
+const voceDisponibile = () => ('speechSynthesis' in window);
+function caricaVoci(){ try{ VOCI_IT = speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang)); }catch(e){ VOCI_IT=[]; } aggiornaAscolta(); }
+function voceNove(){
+  if(S.voceNove){ const v=VOCI_IT.find(x=>x.name===S.voceNove); if(v) return v; }
+  for(const re of PREF_VOCI){ const v=VOCI_IT.find(x=>re.test(x.name)); if(v) return v; }
+  return VOCI_IT[0]||null;
+}
+function aggiornaAscolta(){
+  const on = S.voce && voceDisponibile();
+  ['#btnAscoltaIntro','#btnAscolta','#btnAscoltaFine'].forEach(id=>{ const b=$(id); if(b) b.classList.toggle('hidden', !on); });
+}
+function frasi(t){
+  const pulito = String(t).replace(/[«»"“”]/g,'').replace(/N\.\s*(\d)/g,'numero $1').replace(/:/g,',')
+    .replace(/\+/g,' più ').replace(/=/g,' fa ').replace(/[^\p{L}\p{N}\s.,!?'’]/gu,' ')
+    .replace(/\s+/g,' ').trim().toLowerCase();
+  return pulito.split(/(?<=[.!?])\s+/).filter(x=>x.replace(/[.,!?\s]/g,'')).map(x=>x.charAt(0).toUpperCase()+x.slice(1));
+}
+function parla(t, forza=false){
+  if((!S.voce && !forza) || !voceDisponibile() || !t) return;
+  try{
+    speechSynthesis.cancel();
+    const v=voceNove(), naturale=!!v && /Natural|Online/i.test(v.name);
+    frasi(t).forEach(f=>{
+      const u=new SpeechSynthesisUtterance(f); u.lang='it-IT'; if(v) u.voice=v;
+      u.rate=.92; u.pitch = naturale ? 1 : 1.15;
+      speechSynthesis.speak(u);
+    });
+  }catch(e){}
+}
+function zitto(){ try{ if(voceDisponibile()) speechSynthesis.cancel(); }catch(e){} }
+if(voceDisponibile()){ caricaVoci(); speechSynthesis.onvoiceschanged=caricaVoci; }
+
+/* ---------- toast, overlay, coriandoli ---------- */
+let toastT=null;
+function toast(em, testo, ko=false, ms=1800){
+  const t=$('#toast'); t.className=ko?'ko':''; t.innerHTML=`<span class="em">${em}</span><span>${testo}</span>`;
+  requestAnimationFrame(()=>t.classList.add('on')); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),ms);
+}
+function ovl(html){ const o=$('#ovl'); o.innerHTML=`<div class="carta">${html}</div>`; o.classList.add('on'); idrata(o); return o; }
+function chiudiOvl(){ $('#ovl').classList.remove('on'); $('#ovl').innerHTML=''; }
+function coriandoli(ms=3500){
+  const c=$('#coriandoli'), x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight;
+  const cols=['#ffc83d','#ef4444','#22c55e','#3b82f6','#8b5cf6','#22d3ee','#ec4899'];
+  const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:5+Math.random()*7,a:Math.random()*6,c:pick(cols)}));
+  const fine=performance.now()+ms;
+  (function f(now){ x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1; x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore();});
+    if(now<fine) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })(performance.now());
+}
+function fuochi(ms=4000){   // fuochi d'artificio per il finale
+  const c=$('#coriandoli'), x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight;
+  const cols=['#ffc83d','#ef4444','#22c55e','#3b82f6','#ec4899','#22d3ee','#fff'];
+  let P=[]; const fine=performance.now()+ms; let prossimo=0;
+  (function f(now){
+    if(now>prossimo && now<fine-800){ prossimo=now+450; const cx=c.width*(.15+Math.random()*.7), cy=c.height*(.12+Math.random()*.4), col=pick(cols);
+      for(let k=0;k<60;k++){ const a=k/60*Math.PI*2, v=2+Math.random()*4; P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col}); } }
+    x.fillStyle='rgba(0,0,0,0)'; x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.05; p.l-=.012; x.globalAlpha=Math.max(0,p.l); x.fillStyle=p.c; x.beginPath(); x.arc(p.x,p.y,3.5,0,7); x.fill(); });
+    x.globalAlpha=1; P=P.filter(p=>p.l>0);
+    if(now<fine || P.length) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })(performance.now());
+}
+
+/* ---------- trascinare con il dito (oppure toccare: l'oggetto va da solo al suo posto) ---------- */
+let BLOCCO=false;
+function mobile(el, zone, onDrop, onTap){
+  el.classList.add('trasc');
+  el.addEventListener('pointerdown', e=>{
+    if(BLOCCO) return;
+    e.preventDefault(); ac();
+    const sx=e.clientX, sy=e.clientY; let ghost=null;
+    const r0=el.getBoundingClientRect();
+    try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    const zs = () => (typeof zone==='function' ? zone() : zone).filter(Boolean);
+    const sopra = (x,y) => zs().find(z=>{ const r=z.getBoundingClientRect(); return x>=r.left-10 && x<=r.right+10 && y>=r.top-10 && y<=r.bottom+10; });
+    const mv = ev=>{
+      if(!ghost && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 12){
+        ghost=el.cloneNode(true); ghost.classList.add('fantasmaDrag'); ghost.style.width=r0.width+'px'; ghost.style.height=r0.height+'px';
+        document.body.appendChild(ghost); el.style.opacity='.3';
+      }
+      if(ghost){ ghost.style.left=ev.clientX+'px'; ghost.style.top=ev.clientY+'px';
+        const z=sopra(ev.clientX, ev.clientY); zs().forEach(q=>q.classList.toggle('zonaOn', q===z)); }
+    };
+    const up = ev=>{
+      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      zs().forEach(q=>q.classList.remove('zonaOn'));
+      if(ghost){ ghost.remove(); el.style.opacity=''; const z=sopra(ev.clientX, ev.clientY); if(z && !BLOCCO) onDrop(z); }
+      else if(!BLOCCO && onTap) onTap();
+    };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+}
+
+/* =====================================================================
+   SCHERMATE
+   ===================================================================== */
+function mostra(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); }
+
+/* ---------- copertina ---------- */
+function introInit(){
+  if(carica() && (S.turno>0 || S.finito)) $('#btnContinua').classList.remove('hidden');
+  $('#btnAscoltaIntro').onclick=()=>{ ac(); parla($('#introMsg').textContent); };
+  $('#btnParti').onclick=()=>{ ac(); S=Object.assign(statoNuovo(),{links:S.links,voce:S.voce,autoLettura:S.autoLettura,voceNove:S.voceNove}); salva(); SND.giostra(); vaiMappa(true); };
+  $('#btnContinua').onclick=()=>{ ac(); vaiMappa(); };
+}
+
+/* ---------- mappa del Luna Park ---------- */
+function vaiMappa(primaVolta=false){
+  GEN++; zitto(); chiudiOvl(); BLOCCO=false; mostra('sMappa');
+  const g=giro(), tutti=S.turno>=TOT_BAMBINI;
+  $('#mappaSotto').textContent = S.finito ? 'IL LUNA PARK È DI NUOVO ACCESO!' :
+    tutti ? 'TUTTI I BIGLIETTI SONO PRONTI: È L\'ORA DEL GRAN FINALE!' : `TOCCA AL BAMBINO N. ${bambino()}: SCEGLI UN'ATTRAZIONE ACCESA!`;
+  if(S.finito) $('#giroBadge').outerHTML=`<button class="btn oro" id="giroBadge">🏁 LA CARTA DEL 9</button>`;
+  else if(tutti) $('#giroBadge').outerHTML=`<button class="btn oro" id="giroBadge" style="animation:pulsaS 1.2s infinite">🎡 GRAN FINALE!</button>`;
+  else $('#giroBadge').outerHTML=`<div class="giroBadge" id="giroBadge">GIRO ${g} DI 3<small>${STELLE(g)} ${LIVELLI[g]}</small></div>`;
+  if(S.finito) $('#giroBadge').onclick=vaiFine;
+  else if(tutti) $('#giroBadge').onclick=granFinale;
+  let html='';
+  ATTR.forEach((a,i)=>{
+    const accesa = !tutti && !S.finito && S.fatte[i] < g;
+    const st = accesa ? 'accesa' : 'fatta';
+    let stelle=''; for(let k=1;k<=3;k++) stelle+=`<i class="${S.fatte[i]>=k?'on':''}">${S.fatte[i]>=k?'★':''}</i>`;
+    html+=`<button class="attr ${st}" data-i="${i}" data-bg="att${i+1}" style="left:${a.pos[0]}%;top:${a.pos[1]}%;background-color:${a.col}">
+      <span data-ico="att${i+1}">${a.icona}</span><span class="num">${i+1}</span>${accesa?'':'<span class="spunta">✅</span>'}
+      <span class="stelle">${stelle}</span><span class="nome">${a.nome}</span></button>`;
+  });
+  $('#mapArea').innerHTML=html;
+  let t='<span class="lbl">I BIGLIETTI<br>D\'ORO</span>';
+  for(let k=1;k<=TOT_BAMBINI;k++){ const st = k<=S.turno ? 'fatto' : (k===S.turno+1 && !tutti ? 'corrente' : 'futuro'); t+=`<span class="b ${st}">${svgBiglietto(k,st)}</span>`; }
+  $('#tabellone').innerHTML=t;
+  idrata($('#sMappa'));
+  $('#mapArea').querySelectorAll('.attr').forEach(b=>b.onclick=()=>{
+    ac(); const i=+b.dataset.i;
+    if(S.finito){ toast('🎡','IL LUNA PARK È GIÀ ACCESO!'); return; }
+    if(tutti){ toast('🎡','È L\'ORA DEL GRAN FINALE!'); return; }
+    if(S.fatte[i]>=g){ toast('✅','IN QUESTO GIRO L\'ABBIAMO GIÀ FATTA: SCEGLI UN\'ATTRAZIONE ACCESA!',true,2400); return; }
+    cartaTurno(i);
+  });
+  if(primaVolta) parla('Ecco il Luna Park! Ci sono cinque attrazioni. Faremo tre giri: ogni volta le attrazioni diventano più difficili. Tocca al bambino numero uno: scegli un\'attrazione accesa!');
+}
+
+/* ---------- chi tocca? ---------- */
+function cartaTurno(i){
+  const a=ATTR[i], cons=giro();
+  ovl(`<div style="font-size:9vh;line-height:1">${a.icona}</div>
+    <h2>TOCCA AL BAMBINO N. ${bambino()}!</h2><p style="color:var(--rosa)">${a.nome}</p>
+    <p class="nota">Maestra: scegli il livello (★ = consigliato per questo giro)</p>
+    <div class="row">${[1,2,3].map(l=>`<button class="btn ${['','verde','blu','viola'][l]} big ${l===cons?'consigliato':''}" data-l="${l}">${STELLE(l)} ${LIVELLI[l]}</button>`).join('')}</div>
+    <button class="btn bianco" id="annulla" style="font-size:2.4vh;box-shadow:none;border:.3vh solid #cbd5e1">✖ ANNULLA</button>`);
+  parla(`Tocca al bambino numero ${bambino()}! ${a.nome.toLowerCase()}.`);
+  $('#ovl').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ chiudiOvl(); avviaGioco(i, +b.dataset.l); });
+  $('#annulla').onclick=chiudiOvl;
+}
+
+/* ---------- avvio attrazione ---------- */
+let GIOCO={i:0, liv:1}, ERR=0, AIUTO=null, SOLUZIONE=null;
+function avviaGioco(i, liv){
+  GEN++; zitto(); chiudiOvl(); BLOCCO=false;
+  GIOCO={i, liv}; ERR=0; AIUTO=null; SOLUZIONE=null;
+  $('#toast').classList.remove('on');
+  const a=ATTR[i];
+  mostra('sGioco');
+  const ic=$('#hIcona'); ic.dataset.bg='att'+(i+1); ic.style.backgroundColor=a.col; ic.innerHTML=`<span data-ico="att${i+1}">${a.icona}</span>`;
+  idrata($('#sGioco'));
+  $('#hTitolo').innerHTML=`${a.nome}<small>ATTRAZIONE N. ${i+1} · GIRO ${giro()}</small>`;
+  $('#hBambino').innerHTML=`🧒<span class="lbl"> BAMBINO</span> N. ${bambino()}`;
+  $('#hLivello').textContent = STELLE(liv);
+  $('#pubblico').textContent = a.pubblico;
+  $('#stage').innerHTML=''; document.querySelectorAll('.capito').forEach(e=>e.remove());
+  GIOCHI[a.tipo](liv);
+}
+let ISTR='';
+function istr(t){ ISTR=t; $('#istr').textContent=t; if(S.autoLettura) parla(t); }
+$('#btnAscolta').onclick=()=>parla(ISTR, true);
+$('#hMappa').onclick=()=>vaiMappa();
+function tastierino(valori, onPick){
+  const box=document.createElement('div'); box.className='tasti';
+  valori.forEach(n=>{ const b=document.createElement('button'); b.textContent=n; b.onclick=()=>{ if(BLOCCO) return; ac(); onPick(n,b); }; box.appendChild(b); });
+  return box;
+}
+function trema(el){ if(el){ el.classList.remove('trema'); void el.offsetWidth; el.classList.add('trema'); } }
+
+/* ---------- errori: riprova → aiuto → soluzione ---------- */
+function errore(el, suggerimento){
+  ERR++; SND.ko(); trema(el);
+  if(ERR===1){ toast('🤔', 'RIPROVA! '+suggerimento, true, 2800); parla('Riprova! '+suggerimento); }
+  else if(ERR===2){ toast('💡', 'ECCO UN AIUTO!', true, 1800); parla('Ecco un aiuto! '+suggerimento); if(AIUTO) setTimeout(()=>{ if(AIUTO) AIUTO(); }, 500); }
+  else { BLOCCO=true; toast('👀', 'GUARDA BENE COME SI FA!', true, 1800); parla('Guarda bene come si fa!'); if(SOLUZIONE) setTimeout(()=>SOLUZIONE(), 900); }
+}
+// dopo la soluzione mostrata dal gioco: il bambino ripete e prende comunque il biglietto
+function hoCapito(frase){
+  const g=GEN; BLOCCO=true;
+  const b=document.createElement('button'); b.className='btn verde big capito'; b.textContent='👍 HO CAPITO!';
+  b.style.cssText='flex:none;font-size:3.6vh;padding:1.6vh 3vh';
+  b.onclick=()=>{ if(vivo(g)){ BLOCCO=false; b.remove(); successo('BRAVO! ECCO IL TUO BIGLIETTO!'); } };
+  $('#btnAscolta').after(b);
+  if(frase){ istr(frase+' RIPETILO AD ALTA VOCE!'); }
+}
+async function successo(msg='BRAVISSIMO!'){
+  const g=GEN; BLOCCO=true; SND.ok(); coriandoli(1400); toast('⭐',msg,false,1600);
+  await wait(1900); if(vivo(g)) turnoFinito();
+}
+
+/* ---------- fine del turno: il biglietto d'oro ---------- */
+function turnoFinito(){
+  const i=GIOCO.i; zitto(); GEN++; BLOCCO=false;
+  const n=bambino();
+  S.fatte[i]=Math.min(3,S.fatte[i]+1); S.turno=Math.min(TOT_BAMBINI,S.turno+1); salva();
+  const mancano=TOT_BAMBINI-S.turno;
+  ovl(`<h2>🎟️ BIGLIETTO D'ORO N. ${n}!</h2><p>BRAVO, BAMBINO N. ${n}!</p>
+    <div class="biglietto" id="bgl" style="transform:scale(.2);transition:transform .7s cubic-bezier(.3,1.5,.5,1)">${svgBigliettoGrande(n)}</div>
+    <p>${mancano===0 ? 'ABBIAMO TUTTI E 15 I BIGLIETTI!' : (mancano===1 ? 'MANCA SOLO UN BIGLIETTO!' : `NE MANCANO ANCORA ${mancano}.`)}</p>
+    <button class="btn verde big" id="bAvanti">➜ AVANTI</button>`);
+  setTimeout(()=>{ const b=$('#bgl'); if(b){ b.style.transform='scale(1)'; SND.biglietto(); } },300);
+  parla(`Biglietto d'oro numero ${n}! ${mancano===0?'Abbiamo tutti e quindici i biglietti!':''}`);
+  $('#bAvanti').onclick=()=>{
+    if(S.turno>=TOT_BAMBINI) granFinale();
+    else if(S.turno===5 && !S.indovinelli[0]) indovinelli(0);
+    else if(S.turno===10 && !S.indovinelli[1]) indovinelli(1);
+    else vaiMappa();
+  };
+}
+
+/* ---------- l'indovinello del clown: per tutta la classe ---------- */
+function indovinelli(k, j=0){
+  GEN++; zitto(); BLOCCO=false;
+  const d=INDOVINELLI[k][j], ultimo = j===INDOVINELLI[k].length-1;
+  ovl(`<div class="introRow"><div class="avatar cornice" data-img="clown" style="width:18vh;height:18vh"></div>
+      <div><h2>🤡 L'INDOVINELLO DEL CLOWN</h2><p class="nota">Per tutta la classe: si risponde in coro. Indovinello ${j+1} di ${INDOVINELLI[k].length}.</p></div></div>
+    <p class="indovinello">${d.t}</p>
+    <div class="soluzione hidden" id="sol">${d.s}<span style="font-size:3.4vh;color:var(--ink)">${d.v||''}</span></div>
+    <div class="row"><button class="tondo" id="iAscolta">🔊</button>
+      <button class="btn oro big" id="iSol">🤫 TUTTI INSIEME… SOLUZIONE!</button>
+      <button class="btn verde big hidden" id="iAvanti">✔ ${ultimo?'TORNIAMO AL LUNA PARK':'ALTRO INDOVINELLO'}</button></div>`);
+  const leggi=()=>parla('L\'indovinello del clown! '+d.t+' Rispondete tutti insieme!', true);
+  if(S.voce) leggi();
+  $('#iAscolta').onclick=leggi;
+  $('#iSol').onclick=()=>{ $('#sol').classList.remove('hidden'); $('#iSol').classList.add('hidden'); $('#iAvanti').classList.remove('hidden'); SND.ok(); coriandoli(1200);
+    parla(`La risposta è ${d.s}! ${d.v||''}`); };
+  $('#iAvanti').onclick=()=>{ if(ultimo){ S.indovinelli[k]=true; salva(); vaiMappa(); } else indovinelli(k, j+1); };
+}
+
+/* ---------- gran finale: lo spettacolo di luci ---------- */
+const DOMANDE_FINALI = [
+  {t:'GUARDATE BENE I PALLINI DELLA GIOSTRA… QUANTI SONO? DITELO TUTTI INSIEME!', flash:true, r:'9'},
+  {t:'MOSTRATE 9 CON LE DITA DELLE DUE MANI! POI DITE: QUANTE DITA IN UNA MANO E QUANTE NELL\'ALTRA?', r:'✋ 5 E 4 ✌️✌️', v:'5 E 4 FANNO 9'},
+  {t:'ULTIMA DOMANDA! 3 E 3 E 3 FANNO…?', r:'9', v:'3 E 3 E 3 FANNO 9'}
+];
+let RIGHE_ACCESE=0;
+function granFinale(){
+  GEN++; zitto(); chiudiOvl(); BLOCCO=false; mostra('sFinale'); idrata($('#sFinale'));
+  RIGHE_ACCESE=0; $('#ruotaBox').classList.remove('gira'); disegnaLuci();
+  domandaFinale(0);
+}
+function accese(){ return Array.from({length:RIGHE_ACCESE*3},(_,k)=>k); }
+function disegnaLuci(){ $('#ruotaBox').innerHTML=svgRuota(accese()); }
+function luciHtml(){ return `<div class="luci">${Array.from({length:9},(_,k)=>`<i class="${k<RIGHE_ACCESE*3?'on':''}"></i>`).join('')}</div>`; }
+async function domandaFinale(q){
+  const g=GEN, d=DOMANDE_FINALI[q];
+  $('#domandaBox').innerHTML=`<div class="domanda">🎡 SPETTACOLO DI LUCI · DOMANDA ${q+1} DI 3<br><span style="color:var(--viola)">${d.t}</span></div>
+    <div class="lampo" id="lampo"></div>
+    <div class="row">${d.flash?'<button class="btn rosa big" id="fFlash">👀 GUARDATE!</button>':''}
+      <button class="btn oro big ${d.flash?'hidden':''}" id="fSol">✔ SOLUZIONE</button>
+      <button class="btn verde big hidden" id="fAvanti">➜ AVANTI</button></div>
+    ${luciHtml()}`;
+  parla('Tutta la classe! '+d.t, true);
+  if(d.flash) $('#fFlash').onclick=async()=>{
+    $('#fFlash').disabled=true;
+    $('#lampo').innerHTML=`<div class="dots9">${'<i></i>'.repeat(9)}</div>`; SND.luce();
+    await wait(2200); if(!vivo(g)) return;
+    $('#lampo').innerHTML='❓'; $('#fFlash').textContent='👀 ANCORA'; $('#fFlash').disabled=false; $('#fSol').classList.remove('hidden');
+  };
+  $('#fSol').onclick=async()=>{
+    $('#lampo').innerHTML=`<span>${d.r}</span>${d.v?`<span style="font-size:4vh;color:#fff;text-shadow:none">${d.v}</span>`:''}`;
+    $('#fSol').classList.add('hidden'); if($('#fFlash')) $('#fFlash').classList.add('hidden');
+    RIGHE_ACCESE=q+1; disegnaLuci(); SND.luce();
+    $('#domandaBox').querySelector('.luci').outerHTML=luciHtml();
+    parla(`Giusto! ${d.v||'Sono 9!'} Si accendono altre tre luci!`, true);
+    $('#fAvanti').classList.remove('hidden');
+  };
+  $('#fAvanti').onclick=()=>{ if(q<2) domandaFinale(q+1); else luciFinali(); };
+}
+async function luciFinali(){
+  const g=GEN;
+  $('#ruotaBox').classList.add('gira');
+  $('#domandaBox').innerHTML=`<div class="scrittaSalvo">3 + 3 + 3 = 9</div>${luciHtml()}
+    <div class="scrittaSalvo" style="font-size:6.5vh">IL LUNA PARK È SALVO!</div>
+    <button class="btn oro big" id="fCarta">🏁 LA CARTA DEL 9</button>`;
+  SND.fanfara(); fuochi(5000); coriandoli(3000);
+  parla('Tre più tre più tre fa nove! Tutte le luci sono accese. Il Luna Park è salvo! Grazie bambini!', true);
+  S.finito=true; salva();
+  setTimeout(()=>{ if(vivo(g)) SND.giostra(); }, 1800);
+  $('#fCarta').onclick=vaiFine;
+}
+
+/* ---------- la carta d'identità del numero 9 ---------- */
+function vaiFine(){
+  GEN++; zitto(); chiudiOvl(); BLOCCO=false; mostra('sFine'); idrata($('#sFine'));
+  const pall=`<div class="pallini9"><div class="g">${'<i></i>'.repeat(5)}</div><div class="g">${'<i></i>'.repeat(4)}</div></div>`;
+  const tris=`<div class="tris">${Array.from({length:9},(_,k)=>`<i>${k+1}</i>`).join('')}</div>`;
+  const carte=[
+    ['<span style="color:#ec4899">9</span>','IL NUMERO 9'],
+    ['<span style="font-size:6vh;color:#8b5cf6">NOVE</span>','SI SCRIVE COSÌ'],
+    [pall,'9 PALLINI: 5 E 4'],
+    [`<div style="width:12vh;height:12vh" class="avatar" data-img="nove"></div>`,'IL PALLONCINO NOVE: TESTA TONDA IN ALTO E SPAGO CHE SCENDE'],
+    ['<span style="color:#3b82f6">9</span><span style="font-size:4vh">≠</span><span style="color:#9ca3af">6</span>','IL 9 HA LA TESTA IN ALTO, IL 6 HA LA PANCIA IN BASSO'],
+    ['<span style="font-size:5.4vh">3+3+3</span>','3 E 3 E 3 FANNO 9'],
+    ['<span style="font-size:5.4vh">8 → 9 → 10</span>','IL 9 VIENE DOPO L\'8 E PRIMA DEL 10'],
+    [tris,'IL TRIS HA 9 CASELLE']
+  ];
+  $('#carte9').innerHTML=carte.map(c=>`<div class="carta9"><div class="vis">${c[0]}</div><div class="txt">${c[1]}</div></div>`).join('');
+  idrata($('#carte9'));
+  const testo='Grazie bambini! Con i vostri quindici biglietti d\'oro le giostre girano di nuovo. Ecco la carta d\'identità del numero nove. Il nove ha la testa tonda in alto e lo spago che scende. Attenti a non confonderlo con il sei, che ha la pancia in basso! Cinque e quattro fanno nove, tre e tre e tre fanno nove. Il nove viene dopo l\'otto e prima del dieci.';
+  parla(testo);
+  $('#btnAscoltaFine').onclick=()=>parla(testo,true);
+  const B=[['ruota','🎡 LA RUOTA DEL LUNA PARK','rosa'],['frutta','🍎 IL 9 AL VOLO','arancio'],['verofalso','✅ VERO O FALSO','blu']];
+  $('#bancarelle').innerHTML=B.map(([k,t,c])=>`<button class="btn ${c}" data-ww="${k}" ${(S.links[k]||'').trim()?'':'disabled'}>${t}</button>`).join('');
+  $('#notaWW').textContent = B.some(([k])=>!(S.links[k]||'').trim()) ? 'Maestra: i giochi Wordwall si attivano inserendo i link nel pannello ⚙ (tasto M).' : '';
+  $('#bancarelle').querySelectorAll('[data-ww]').forEach(b=>b.onclick=()=>{ const l=(S.links[b.dataset.ww]||'').trim(); if(l) window.open(l,'_blank','noopener'); });
+  $('#btnFineMappa').onclick=()=>vaiMappa();
+}
+
+/* =====================================================================
+   PANNELLO DELLA MAESTRA
+   ===================================================================== */
+function pannello(){
+  ovl(`<div class="pannello col">
+    <h2>⚙ PANNELLO DELLA MAESTRA</h2>
+    <label>Link Wordwall – bancarella 1 «La ruota del Luna Park» (Ruota della fortuna)</label>
+    <input type="text" id="lkR" value="${S.links.ruota||''}" placeholder="https://wordwall.net/it/resource/...">
+    <label>Link Wordwall – bancarella 2 «Il 9 al volo» (Frutta volante)</label>
+    <input type="text" id="lkF" value="${S.links.frutta||''}" placeholder="https://wordwall.net/it/resource/...">
+    <label>Link Wordwall – bancarella 3 «Vero o falso al Luna Park» (Vero o falso)</label>
+    <input type="text" id="lkV" value="${S.links.verofalso||''}" placeholder="https://wordwall.net/it/resource/...">
+    <div class="row" style="justify-content:flex-start">
+      <label><input type="checkbox" id="ckVoce" ${S.voce?'checked':''}> Voce attiva</label>
+      <label><input type="checkbox" id="ckAuto" ${S.autoLettura?'checked':''}> Lettura automatica delle consegne</label>
+    </div>
+    ${voceDisponibile() ? `
+    <label>Voce di Nove</label>
+    <div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><select id="selVoce" style="flex:1;font-size:2.2vh;padding:.8vh">${opzioniVoce()}</select><button class="btn blu" id="provaVoce">▶ PROVA</button></div>
+    <p class="nota">Le voci più naturali ci sono aprendo il gioco con <b>Microsoft Edge</b> e internet attivo (Isabella, Elsa, Diego o Giuseppe «Natural»). Voci italiane trovate su questo computer: ${VOCI_IT.length}.</p>` : ''}
+    <label>Vai direttamente a un'attrazione (poi scegli il livello):</label>
+    <div class="vai">${ATTR.map((a,i)=>`<button data-vai="${i}">${a.icona} ${i+1}</button>`).join('')}
+      <button data-ind="0">🤡 INDOVINELLI 1</button><button data-ind="1">🤡 INDOVINELLI 2</button><button id="pFinale">🎡 GRAN FINALE</button></div>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn verde" id="pSalva">💾 SALVA E CHIUDI</button>
+      <button class="btn blu" id="pRipeti">🔁 RIPETI IL GIOCO (NUOVI NUMERI)</button>
+      <button class="btn oro" id="pSalta">⏭ SALTA IL TURNO IN CORSO</button>
+      <button class="btn blu" id="pFull">⛶ SCHERMO INTERO</button>
+      <button class="btn rosso" id="pReset">↺ RICOMINCIA DA CAPO</button>
+    </div>
+    <p class="nota">I progressi restano salvati in questo browser: se la pagina si chiude, alla riapertura compare «CONTINUA». Bambino attuale: n. ${bambino()} – biglietti: ${S.turno} su 15 – giro ${giro()}.
+    «Salta il turno» dà comunque il biglietto al bambino; «Ripeti il gioco» rifà la stessa attrazione con numeri nuovi, senza contare il turno.</p>
+  </div>`);
+  const salvaP=()=>{ S.links.ruota=$('#lkR').value.trim(); S.links.frutta=$('#lkF').value.trim(); S.links.verofalso=$('#lkV').value.trim();
+    S.voce=$('#ckVoce').checked; S.autoLettura=$('#ckAuto').checked; if($('#selVoce')) S.voceNove=$('#selVoce').value;
+    if(!S.voce) zitto(); salva(); aggiornaAscolta(); };
+  const inGioco = () => $('#sGioco').classList.contains('on');
+  $('#pSalva').onclick=()=>{ salvaP(); chiudiOvl(); if($('#sFine').classList.contains('on')) vaiFine(); };
+  $('#pRipeti').onclick=()=>{ salvaP(); chiudiOvl(); if(inGioco()) avviaGioco(GIOCO.i, GIOCO.liv); };
+  $('#pSalta').onclick=()=>{ salvaP(); chiudiOvl(); if(inGioco()) turnoFinito(); };
+  if($('#provaVoce')) $('#provaVoce').onclick=()=>{ const old=S.voceNove; S.voceNove=$('#selVoce').value; parla('Ciao bambini! Sono Nove, il palloncino del Luna Park.',true); S.voceNove=old; };
+  $('#pFull').onclick=()=>{ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} };
+  let conferma=false;
+  $('#pReset').onclick=e=>{ if(!conferma){ conferma=true; e.target.textContent='SICURA? TOCCA DI NUOVO'; return; }
+    const l=S.links, v={voce:S.voce,autoLettura:S.autoLettura,voceNove:S.voceNove}; S=Object.assign(statoNuovo(),v); S.links=l; salva(); chiudiOvl(); vaiMappa(); };
+  $('#ovl').querySelectorAll('[data-vai]').forEach(b=>b.onclick=()=>{ salvaP(); cartaTurno(+b.dataset.vai); });
+  $('#ovl').querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{ salvaP(); indovinelli(+b.dataset.ind); });
+  $('#pFinale').onclick=()=>{ salvaP(); granFinale(); };
+}
+function opzioniVoce(){
+  const auto=voceNove();
+  const ord=VOCI_IT.slice().sort((a,b)=>(/Natural|Online/i.test(b.name)?1:0)-(/Natural|Online/i.test(a.name)?1:0));
+  return `<option value="">Automatica (consigliata) – ${auto?auto.name:'nessuna voce italiana'}</option>`+
+    ord.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${v.name===S.voceNove?'selected':''}>${v.name}</option>`).join('');
+}
+$('#btnMaestra').onclick=pannello;
+document.addEventListener('keydown',e=>{ if((e.key==='m'||e.key==='M') && !(e.target instanceof HTMLInputElement)) pannello(); });
+
+/* =====================================================================
+   LE 5 ATTRAZIONI
+   ===================================================================== */
+let RIDISEGNA=null;   // per la bilancia: ridisegna se cambia la grandezza della finestra
+addEventListener('resize', ()=>{ if(RIDISEGNA && $('#sGioco').classList.contains('on')) RIDISEGNA(); });
+function volaVia(da, quanti){
+  const r=da.getBoundingClientRect();
+  for(let k=0;k<quanti;k++){
+    const s=document.createElement('span'); s.className='volaVia'; s.textContent='🎈';
+    s.style.left=(r.left+r.width*(.3+.4*Math.random()))+'px'; s.style.top=(r.top+r.height*.4)+'px';
+    document.body.appendChild(s);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ s.style.transform=`translate(${(Math.random()-.5)*20}vh,-75vh) rotate(${(Math.random()-.5)*60}deg)`; s.style.opacity='0'; }));
+    setTimeout(()=>s.remove(),1600);
+  }
+}
+const frasiSomma = a => a.join(' E ') + ' FANNO ' + somma(a);
+
+const GIOCHI = {
+
+/* ---------- 1. IL VENDITORE DI PALLONCINI ---------- */
+palloncini(liv){
+  const g=GEN; RIDISEGNA=null;
+  let valori;
+  if(liv===1){ let sol; do{ sol=scomponi(9,[1,2,3]); }while(sol.length<3||sol.length>5); valori=shuffle(sol.concat([tra(1,3),tra(1,3),tra(2,3)])); }
+  else if(liv===2){ const sol=scomponi(9,[2,3,4,5]); valori=shuffle(sol.concat([tra(2,5),tra(3,5),tra(2,4)])); }
+  else { const a=tra(2,7); const altri=[]; while(altri.length<4) altri.push(tra(1,8)); valori=shuffle([a,9-a,...altri]); }
+  const IT=valori.map((v,k)=>({v,k,mano:false}));
+  let aiuto=false;
+  istr(liv===1 ? 'IL CLIENTE VUOLE ESATTAMENTE 9 PALLONCINI. TRASCINA O TOCCA I GRAPPOLI PER METTERLI NELLA SUA MANO. ATTENTO: SE SUPERI IL 9, I PALLONCINI IN PIÙ VOLANO VIA!'
+     : liv===2 ? 'IL CLIENTE VUOLE ESATTAMENTE 9 PALLONCINI. METTI I GRAPPOLI NELLA SUA MANO E CONTA BENE. QUANDO PENSI CHE SIANO 9, TOCCA «CONSEGNA».'
+     : 'OGNI PALLONCINO GIGANTE HA UN NUMERO. SCEGLINE SOLO DUE CHE INSIEME FANNO 9 E METTILI NELLA MANO DEL CLIENTE!');
+  $('#stage').innerHTML=`<div class="campoP">
+      <div class="carretto" id="carr"><span class="lbl">🎈 IL CARRETTO DEL VENDITORE</span></div>
+      <div class="manoBox" id="manoBox"><span class="lbl">🧒 LA MANO DEL CLIENTE</span><div class="mano" id="mano"></div>
+        <div class="bimbo">🧒</div><div id="contaBox"></div></div>
+    </div>
+    <div class="row" id="ctrl" style="flex:none">${liv===2?'<button class="btn rosa big" id="consegna">🎈 CONSEGNA I PALLONCINI</button>':''}</div>`;
+  const disegno = it => liv===3 ? svgPalloncinoNum(it.v, it.k) : svgGrappolo(it.v, it.k*2);
+  const tot = () => somma(IT.filter(i=>i.mano).map(i=>i.v));
+  function render(){
+    const carr=$('#carr'), mano=$('#mano');
+    carr.querySelectorAll('.grappolo').forEach(e=>e.remove()); mano.innerHTML='';
+    IT.forEach(it=>{
+      const b=document.createElement('button'); b.className='grappolo'+(it.mano?'':''); b.innerHTML=disegno(it);
+      if(it.mano){ mano.appendChild(b); mobile(b, [$('#carr')], ()=>togli(it), ()=>togli(it));
+        const ph=document.createElement('button'); ph.className='grappolo vuoto'; carr.appendChild(ph); }   // il posto vuoto resta nel carretto
+      else { carr.appendChild(b); mobile(b, [$('#manoBox')], ()=>metti(it), ()=>metti(it)); }
+    });
+    const t=tot(), cb=$('#contaBox');
+    if(liv===1 || aiuto) cb.innerHTML = striscia(t, aiuto) + (aiuto && t<9 ? `<div style="font-size:2.8vh;font-weight:900;margin-top:.6vh">NE MANCANO ${9-t}</div>` : '');
+    else cb.innerHTML='';
+  }
+  function togli(it){ if(BLOCCO) return; it.mano=false; SND.click(); render(); }
+  function metti(it){
+    if(BLOCCO || it.mano) return;
+    const inMano=IT.filter(i=>i.mano);
+    if(liv===3){
+      if(inMano.length>=2){ toast('✋','SOLO DUE PALLONCINI!',true); return; }
+      it.mano=true; SND.pop(); render();
+      if(inMano.length===1){
+        const coppia=[inMano[0].v, it.v];
+        BLOCCO=true;
+        setTimeout(()=>{ if(!vivo(g)) return; BLOCCO=false;
+          if(somma(coppia)===9){ successo(`${coppia[0]} E ${coppia[1]} FANNO 9!`); }
+          else { errore($('#manoBox'), `${coppia[0]} E ${coppia[1]} FANNO ${somma(coppia)}, NON 9. CERCA DUE NUMERI CHE INSIEME FANNO 9.`);
+                 setTimeout(()=>{ if(vivo(g) && !SOL_IN_CORSO){ IT.forEach(i=>i.mano=false); render(); } }, 900); }
+        }, 700);
+      }
+      return;
+    }
+    const t=tot();
+    if(t+it.v>9){
+      volaVia($('#manoBox'), t+it.v-9);
+      errore($('#manoBox'), 'CON QUESTO GRAPPOLO SUPERI IL 9 E I PALLONCINI IN PIÙ VOLANO VIA. PROVA CON UN GRAPPOLO PIÙ PICCOLO.');
+      return;
+    }
+    it.mano=true; SND.pop(); render();
+    if(liv===1 && t+it.v===9) successo('9 PALLONCINI! IL CLIENTE È FELICE!');
+  }
+  if(liv===2) $('#consegna').onclick=()=>{
+    if(BLOCCO) return; const t=tot();
+    if(t===9) successo('9 PALLONCINI! IL CLIENTE È FELICE!');
+    else errore($('#manoBox'), 'NON SONO ANCORA 9. CONTA I PALLONCINI NELLA MANO DEL CLIENTE!');
+  };
+  AIUTO=()=>{ aiuto=true; render(); };
+  let SOL_IN_CORSO=false;
+  SOLUZIONE=async()=>{
+    SOL_IN_CORSO=true; IT.forEach(i=>i.mano=false); aiuto=true; render();
+    const idx = trovaSomma(liv===3 ? [] : IT.map(i=>i.v), 9);
+    let scelti;
+    if(liv===3){ scelti=null; for(let a=0;a<IT.length && !scelti;a++) for(let b=a+1;b<IT.length;b++) if(IT[a].v+IT[b].v===9){ scelti=[IT[a],IT[b]]; break; } }
+    else scelti=idx.map(k=>IT[k]);
+    for(const it of scelti){ await wait(800); if(!vivo(g)) return; it.mano=true; SND.pop(); render(); }
+    hoCapito(frasiSomma(scelti.map(i=>i.v))+'.');
+  };
+  render();
+},
+
+/* ---------- 2. IL TAMBURO DEL CIRCO ---------- */
+tamburo(liv){
+  const g=GEN; RIDISEGNA=null;
+  let n, opz, ms, giusta;
+  if(liv===1){ n=pick([7,8,9]); ms=950; const altri=shuffle([6,7,8,9,10].filter(x=>x!==n)).slice(0,2); opz=[n,...altri].sort((a,b)=>a-b); giusta=n; }
+  else if(liv===2){ n=tra(5,9); ms=620; opz=[5,6,7,8,9]; giusta=n; }
+  else { n=tra(4,7); ms=680; opz=[1,2,3,4,5,6]; giusta=9-n; }
+  let riascolti=1, suonato=false;
+  istr(liv===1 ? 'TOCCA «SUONA» E ASCOLTA IL TAMBURO DEL CIRCO. CONTA I COLPI: QUANTI SONO?'
+     : liv===2 ? 'ATTENTO: STAVOLTA IL TAMBURO VA PIÙ VELOCE! TOCCA «SUONA» E CONTA I COLPI.'
+     : 'TOCCA «SUONA» E CONTA I COLPI DEL TAMBURO. POI PENSA: QUANTI COLPI MANCANO PER ARRIVARE A 9?');
+  $('#stage').innerHTML=`<div class="tendone">
+      <div class="lato"><div class="tamburo" id="tamb">${svgTamburo()}</div><div id="aiutoT"></div></div>
+      <div class="lato">
+        <div class="row"><button class="btn rosso big" id="suona">🥁 SUONA!</button><button class="btn blu big hidden" id="riascolta">🔁 RIASCOLTA</button></div>
+        <div class="frase hidden" id="domT" style="white-space:normal;text-align:center;max-width:70vh">${liv===3?'QUANTI COLPI MANCANO PER ARRIVARE A 9?':'QUANTI COLPI HA FATTO IL TAMBURO?'}</div>
+        <div id="tastiT"></div>
+      </div></div>`;
+  const tasti=tastierino(opz, (v,b)=>{
+    if(!suonato) return;
+    if(v===giusta){ b.classList.add('giusto'); successo(liv===3 ? `${n} COLPI: NE MANCANO ${giusta} PER ARRIVARE A 9!` : `SONO PROPRIO ${n} COLPI!`); }
+    else { b.classList.add('sbagliato'); b.disabled=true; riascolti=Math.max(riascolti,1); aggiornaRiascolta();
+      errore(b, liv===3 ? 'ASCOLTA ANCORA: CONTA I COLPI, POI CONTA QUANTI NE MANCANO PER ARRIVARE A 9.' : 'ASCOLTA ANCORA E CONTA: UN DITO PER OGNI COLPO.'); }
+  });
+  $('#tastiT').appendChild(tasti); tasti.style.visibility='hidden';
+  function aggiornaRiascolta(){ const b=$('#riascolta'); if(!b) return; b.classList.toggle('hidden', !suonato); b.disabled = riascolti<=0; }
+  async function suona(conStriscia=false, conVoce=false){
+    zitto(); BLOCCO=true; $('#suona').disabled=true; $('#riascolta').disabled=true; tasti.style.visibility='hidden';
+    if(conStriscia) $('#aiutoT').innerHTML=striscia(0);
+    await wait(500);
+    for(let k=1;k<=n;k++){
+      if(!vivo(g)) return;
+      colpoTamburo(); const t=$('#tamb'); t.classList.remove('colpo'); void t.offsetWidth; t.classList.add('colpo');
+      const d=document.createElement('div'); d.className='salto'; t.appendChild(d); setTimeout(()=>d.remove(),800);
+      if(conStriscia) $('#aiutoT').innerHTML=striscia(k);
+      if(conVoce) parla(String(k), true);
+      await wait(conVoce ? Math.max(ms,1000) : ms);
+    }
+    if(!vivo(g)) return;
+    BLOCCO=false; suonato=true;
+    $('#suona').classList.add('hidden'); $('#domT').classList.remove('hidden'); tasti.style.visibility='visible'; aggiornaRiascolta();
+  }
+  $('#suona').onclick=()=>{ ac(); suona(); };
+  $('#riascolta').onclick=()=>{ if(riascolti<=0 || BLOCCO) return; riascolti--; suona(); };
+  AIUTO=async()=>{
+    toast('💡','RIASCOLTA: OGNI COLPO RIEMPIE UN PALLINO!',true,2200);
+    await wait(1600); if(!vivo(g)) return;
+    await suona(true);
+    if(liv===3 && vivo(g)) $('#aiutoT').innerHTML=striscia(n,true)+'<div style="color:#fff;font-size:2.6vh;font-weight:900;text-align:center;margin-top:.6vh">I PALLINI VUOTI SONO QUELLI CHE MANCANO</div>';
+  };
+  SOLUZIONE=async()=>{
+    await wait(800); if(!vivo(g)) return;
+    await suona(true, true); if(!vivo(g)) return;
+    BLOCCO=true;
+    if(liv===3) $('#aiutoT').innerHTML=striscia(n,true);
+    tasti.querySelectorAll('button').forEach(b=>{ if(+b.textContent===giusta) b.classList.add('giusto'); });
+    hoCapito(liv===3 ? `IL TAMBURO HA FATTO ${n} COLPI. NE MANCANO ${giusta}: ${n} E ${giusta} FANNO 9.` : `IL TAMBURO HA FATTO ${n} COLPI.`);
+  };
+},
+
+/* ---------- 3. LA CASA DEGLI SPECCHI MATTI ---------- */
+specchi(liv){
+  const g=GEN; RIDISEGNA=null;
+  const n = liv===1 ? 3 : liv===2 ? 4 : 5;
+  let target;
+  if(liv===1) target=Array(n).fill(0);
+  else { do{ target=Array.from({length:n},()=>pick([0,180])); }while(!target.includes(0) || !target.includes(180)); }
+  const rot=target.map(t=>pick([0,90,180,270].filter(r=>r!==t)));
+  const forma = liv===3 ? target.map(()=>pick(['parola','pallini'])) : target.map(()=>'cifra');
+  let aiuto=false;
+  istr(liv===1 ? 'LO SPECCHIO MATTO HA FATTO GIRARE TUTTI I 9! TOCCA OGNI SPECCHIO PER GIRARE IL NUMERO, FINCHÉ VEDI UN 9 DRITTO. POI TOCCA «FATTO!».'
+     : liv===2 ? 'SOPRA OGNI SPECCHIO IL CLOWN HA SCRITTO CHE NUMERO VUOLE VEDERE: 9 OPPURE 6. TOCCA GLI SPECCHI PER GIRARE I NUMERI, POI TOCCA «FATTO!».'
+     : 'SOPRA GLI SPECCHI CI SONO PAROLE E PALLINI: LEGGI E CONTA. IL CLOWN VUOLE UN 9 O UN 6? GIRA OGNI NUMERO, POI TOCCA «FATTO!».');
+  const vuole = k => {
+    const nove = target[k]===0;
+    if(forma[k]==='cifra' || aiuto) return `<div class="vuole">${nove?'9':'6'}</div>`;
+    if(forma[k]==='parola') return `<div class="vuole parola">${nove?'NOVE':'SEI'}</div>`;
+    return `<div class="vuole"><span class="dots" style="grid-template-columns:repeat(3,1.6vh)">${'<i></i>'.repeat(nove?9:6)}</span></div>`;
+  };
+  $('#stage').innerHTML=`<div class="salaSpecchi ${n===5?'cinque':''}" id="sala"></div>
+    <div class="row" style="flex:none"><div class="frase hidden" id="modello">🎈 9 = TESTA IN ALTO, SPAGO GIÙ · 🐌 6 = PANCIA IN BASSO</div>
+    <button class="btn verde big" id="fatto">✔ FATTO!</button></div>`;
+  function render(){
+    $('#sala').innerHTML=target.map((t,k)=>`<div class="colSp">${vuole(k)}<button class="specchio" data-k="${k}"><span class="cifra" style="transform:rotate(${rot[k]}deg)">9</span></button></div>`).join('');
+    $('#sala').querySelectorAll('.specchio').forEach(b=>b.onclick=()=>{ if(BLOCCO) return; ac(); const k=+b.dataset.k; rot[k]+=90; SND.specchio();
+      b.querySelector('.cifra').style.transform=`rotate(${rot[k]}deg)`; if(aiuto) segna(); });
+    if(aiuto) segna();
+  }
+  const giusto = k => ((rot[k]%360)+360)%360 === target[k];
+  function segna(){ $('#sala').querySelectorAll('.specchio').forEach(b=>{ const k=+b.dataset.k; b.classList.toggle('storto',!giusto(k)); b.classList.toggle('ok',giusto(k)); }); }
+  $('#fatto').onclick=()=>{
+    if(BLOCCO) return;
+    if(target.every((t,k)=>giusto(k))){ aiuto=true; segna(); successo('TUTTI GLI SPECCHI SONO A POSTO!'); }
+    else errore($('#sala'), 'QUALCHE SPECCHIO È ANCORA MATTO. IL 9 HA LA TESTA IN ALTO, IL 6 HA LA PANCIA IN BASSO.');
+  };
+  AIUTO=()=>{ aiuto=true; render(); $('#modello').classList.remove('hidden'); toast('💡','GLI SPECCHI ROSSI SONO ANCORA DA GIRARE!',true,2400); };
+  SOLUZIONE=async()=>{
+    aiuto=true; render(); $('#modello').classList.remove('hidden');
+    for(let k=0;k<n;k++){
+      while(!giusto(k)){ await wait(450); if(!vivo(g)) return; rot[k]+=90; SND.specchio();
+        const b=$('#sala').querySelector(`[data-k="${k}"]`); b.querySelector('.cifra').style.transform=`rotate(${rot[k]}deg)`; segna(); }
+    }
+    hoCapito('IL 9 HA LA TESTA TONDA IN ALTO E LO SPAGO CHE SCENDE. IL 6 HA LA PANCIA IN BASSO.');
+  };
+  render();
+},
+
+/* ---------- 4. LA BILANCIA DEL FORZUTO ---------- */
+bilancia(liv){
+  const g=GEN;
+  let sx, scaff;
+  if(liv===1){ sx=Array(9).fill(1); scaff=Array(12).fill(1); }
+  else if(liv===2){ do{ sx=scomponi(9,[1,2,3]); }while(sx.length<3||sx.length>5); sx.sort((a,b)=>b-a); scaff=[1,1,1,2,2,2,3,3,3]; }
+  else { sx=[9]; scaff=[2,2,2,3,3,3,4,4]; }
+  const P=scaff.map((v,k)=>({v,k,dx:false}));
+  let aiuto=false, solInCorso=false, eraTroppo=false;
+  istr(liv===1 ? 'IL FORZUTO HA MESSO 9 PESI SUL PIATTO DI SINISTRA. METTI I PESI SUL PIATTO DI DESTRA FINCHÉ LA BILANCIA È DRITTA, IN EQUILIBRIO!'
+     : liv===2 ? 'SUL PIATTO DI SINISTRA CI SONO PESI DA 1, DA 2 E DA 3. METTI I PESI SUL PIATTO DI DESTRA FINCHÉ LA BILANCIA È DRITTA, IN EQUILIBRIO!'
+     : 'SUL PIATTO DI SINISTRA C\'È UN PESO DA 9. USA I PESI DA 2, DA 3 E DA 4 PER METTERE LA BILANCIA IN EQUILIBRIO!');
+  $('#stage').innerHTML=`<div class="palestra" id="pal">
+      <div class="bilancia" id="bil"><div class="palo" id="palo"></div><div class="base"></div><div class="giogo" id="giogo"></div><div class="perno" id="perno"></div>
+        <div class="piatto" id="ps"></div><div class="piatto zona" id="pd"></div></div>
+      <div class="scaffale" id="scaff"><span class="lbl">🏋️ I PESI<br>DEL FORZUTO</span></div>
+    </div>`;
+  const pesoHtml = (v, conPallini) => `<span>${v}</span>${conPallini && v<9 ? `<span class="pp">${'<i></i>'.repeat(v)}</span>` : ''}`;
+  const palliniSi = liv<3;
+  const totDx = () => somma(P.filter(p=>p.dx).map(p=>p.v));
+  function piatto(el, pesiHtml, cartello){
+    el.innerHTML=`<svg class="fili" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:calc(100% - 2.4vh)"><path d="M50 0 L3 100 M50 0 L97 100" stroke="#6b7280" stroke-width="1.2" vector-effect="non-scaling-stroke" fill="none"/></svg>
+      ${cartello?`<div class="cartello" style="left:50%;top:-6.5vh">${cartello}</div>`:''}
+      <div class="pesi" style="position:relative"></div><div class="vassoio"></div>`;
+    el.querySelector('.pesi').innerHTML=pesiHtml||'';
+  }
+  function geometria(){
+    const bil=$('#bil'); if(!bil) return;
+    const W=bil.clientWidth, H=bil.clientHeight, py=H*.2, L=Math.min(W*.3, H*.85), hp=H*.62;
+    const d=totDx()-somma(sx), a=Math.max(-12, Math.min(12, d*3.2))*Math.PI/180;
+    const pal=$('#palo'); pal.style.top=py+'px';
+    const gg=$('#giogo'); gg.style.left=(W/2-L)+'px'; gg.style.width=(2*L)+'px'; gg.style.top=(py-gg.offsetHeight/2)+'px'; gg.style.transform=`rotate(${a*180/Math.PI}deg)`;
+    const pr=$('#perno'); pr.style.left=(W/2)+'px'; pr.style.top=py+'px';
+    [['#ps',-1],['#pd',1]].forEach(([id,s])=>{ const el=$(id); el.style.height=hp+'px'; el.style.left=(W/2+s*L*Math.cos(a))+'px'; el.style.top=(py+s*L*Math.sin(a))+'px';
+      el.style.display='flex'; el.style.flexDirection='column'; el.style.justifyContent='flex-end'; });
+  }
+  RIDISEGNA=geometria;
+  function render(){
+    const t=totDx(), cs=somma(sx);
+    piatto($('#ps'), sx.map(v=>`<div class="peso p${v}">${pesoHtml(v, palliniSi)}</div>`).join(''), aiuto ? `${cs}` : '');
+    piatto($('#pd'), '', aiuto ? `${t}${t<cs?` · NE MANCANO ${cs-t}`:''}` : '');
+    const pd=$('#pd').querySelector('.pesi'), sc=$('#scaff');
+    sc.querySelectorAll('.peso').forEach(e=>e.remove());
+    P.forEach(p=>{
+      const b=document.createElement('button'); b.className=`peso p${p.v}`; b.innerHTML=pesoHtml(p.v, palliniSi);
+      if(p.dx){ pd.appendChild(b); mobile(b, [$('#scaff')], ()=>muovi(p,false), ()=>muovi(p,false)); }
+      else { sc.appendChild(b); mobile(b, [$('#pd')], ()=>muovi(p,true), ()=>muovi(p,true)); }
+    });
+    geometria();
+  }
+  function muovi(p, versoDx){
+    if(BLOCCO || p.dx===versoDx) return;
+    p.dx=versoDx; SND.peso(); render();
+    if(solInCorso) return;
+    const t=totDx(), cs=somma(sx);
+    if(t===cs){ BLOCCO=true; setTimeout(()=>{ if(vivo(g)) successo('LA BILANCIA È IN EQUILIBRIO!'); }, 800); }
+    else if(t>cs){ if(!eraTroppo){ eraTroppo=true; setTimeout(()=>{ if(vivo(g) && totDx()>cs) errore($('#pd'), 'TROPPO PESANTE! TOGLI UN PESO: TOCCALO SUL PIATTO DI DESTRA.'); }, 600); } }
+    else eraTroppo=false;
+  }
+  AIUTO=()=>{ aiuto=true; render(); toast('💡','I CARTELLI DICONO QUANTO PESA OGNI PIATTO!',true,2400); };
+  SOLUZIONE=async()=>{
+    solInCorso=true; aiuto=true; P.forEach(p=>p.dx=false); render();
+    const ord=P.slice().sort((a,b)=>b.v-a.v), idx=trovaSomma(ord.map(p=>p.v), somma(sx));
+    const scelti=idx.map(i=>ord[i]);
+    for(const p of scelti){ await wait(650); if(!vivo(g)) return; p.dx=true; SND.peso(); render(); }
+    hoCapito(liv===1 ? '9 PESI DA 1 PESANO COME 9 PESI DA 1: LA BILANCIA È IN EQUILIBRIO.' : frasiSomma(scelti.map(p=>p.v))+', COME DALL\'ALTRA PARTE: LA BILANCIA È IN EQUILIBRIO.');
+  };
+  render();
+  requestAnimationFrame(()=>{ if(vivo(g)) geometria(); });
+},
+
+/* ---------- 5. LA BIGLIETTERIA ---------- */
+biglietteria(liv){
+  const g=GEN; RIDISEGNA=null;
+  let fissi=[], borsa;
+  if(liv===1) borsa=[1,1,1,1,1,2,2,2,2];
+  else if(liv===2) borsa=[5,5,2,2,2,1,1,1,1];
+  else { const p=tra(3,7); fissi = (p>=5 && Math.random()<.6) ? [5, ...scomponi(p-5,[1,2])] : scomponi(p,[1,2]); borsa=[5,2,2,2,1,1,1]; }
+  const G=borsa.map((v,k)=>({v,k,banco:false}));
+  let aiuto=false, solInCorso=false;
+  istr(liv===1 ? 'PER ENTRARE NELLA GIOSTRA SI PAGANO 9 GETTONI. METTI I GETTONI SUL BANCONE: CONTA I PALLINI! POI TOCCA «PAGA».'
+     : liv===2 ? 'PER LA GIOSTRA SERVONO 9 GETTONI. ATTENTO: CI SONO GETTONI DA 5, DA 2 E DA 1! METTI SUL BANCONE GETTONI CHE FANNO 9, POI TOCCA «PAGA».'
+     : 'SUL BANCONE CI SONO GIÀ ALCUNI GETTONI. AGGIUNGI QUELLI CHE MANCANO PER ARRIVARE A 9, POI TOCCA «PAGA».');
+  $('#stage').innerHTML=`<div class="cassa">
+      <div class="casetta"><div style="font-size:9vh;line-height:1">🎠</div>
+        <div class="insegna">INGRESSO GIOSTRA<div class="prezzo">9</div>${liv<3?`<div>GETTONI</div><div class="dots">${'<i></i>'.repeat(9)}</div>`:'<div>GETTONI</div>'}</div>
+        <div class="bigliettoStampa" id="stampa">${svgBigliettoGrande(bambino())}</div></div>
+      <div class="bancone"><div class="lbl">🪙 IL BANCONE</div><div class="banco zona" id="banco"></div>
+        <div id="contaG" style="display:flex;flex-direction:column;align-items:center;gap:.6vh"></div>
+        <div class="lbl" style="margin-top:.8vh">👛 IL TUO BORSELLINO</div><div class="borsello" id="borsa"></div></div>
+    </div>
+    <div class="row" style="flex:none"><button class="btn verde big" id="paga">🎟️ PAGA</button></div>`;
+  const gettone = (v, cls='') => `<button class="gettone g${v} ${cls}">${v}<span class="gp">${'<i></i>'.repeat(v)}</span></button>`;
+  const tot = () => somma(fissi) + somma(G.filter(x=>x.banco).map(x=>x.v));
+  function render(){
+    const banco=$('#banco'), borsa=$('#borsa');
+    banco.innerHTML=fissi.map(v=>gettone(v,'fisso')).join(''); borsa.innerHTML='';
+    G.forEach(x=>{
+      const w=document.createElement('div'); w.innerHTML=gettone(x.v); const b=w.firstChild;
+      if(x.banco){ banco.appendChild(b); mobile(b, [$('#borsa')], ()=>sposta(x,false), ()=>sposta(x,false)); }
+      else { borsa.appendChild(b); mobile(b, [$('#banco')], ()=>sposta(x,true), ()=>sposta(x,true)); }
+    });
+    const t=tot();
+    $('#contaG').innerHTML = aiuto ? striscia(Math.min(t,9), true) + `<div style="color:#fff;font-size:2.6vh;font-weight:900">${t<9?`SUL BANCONE: ${t} · NE MANCANO ${9-t}`:(t>9?`SUL BANCONE: ${t} · TROPPI!`:'SUL BANCONE: 9!')}</div>` : '';
+  }
+  function sposta(x, sulBanco){ if(BLOCCO || x.banco===sulBanco) return; x.banco=sulBanco; SND.moneta(); render(); }
+  $('#paga').onclick=()=>{
+    if(BLOCCO) return; const t=tot();
+    if(t===9){ BLOCCO=true; $('#stampa').classList.add('on'); SND.biglietto(); successo('ECCO IL BIGLIETTO PER LA GIOSTRA!'); }
+    else if(t>9) errore($('#banco'), `SUL BANCONE CI SONO ${t} GETTONI: SONO TROPPI! IL CASSIERE NE VUOLE SOLO 9. TOGLINE QUALCUNO.`);
+    else errore($('#banco'), 'NON BASTANO! CONTA I PALLINI DEI GETTONI SUL BANCONE: NE SERVONO 9.');
+  };
+  AIUTO=()=>{ aiuto=true; render(); };
+  SOLUZIONE=async()=>{
+    solInCorso=true; aiuto=true; G.forEach(x=>x.banco=false); render();
+    const ord=G.slice().sort((a,b)=>b.v-a.v), idx=trovaSomma(ord.map(x=>x.v), 9-somma(fissi));
+    const scelti=idx.map(i=>ord[i]);
+    for(const x of scelti){ await wait(700); if(!vivo(g)) return; x.banco=true; SND.moneta(); render(); }
+    $('#stampa').classList.add('on'); SND.biglietto();
+    hoCapito(frasiSomma(fissi.concat(scelti.map(x=>x.v)))+'.');
+  };
+  render();
+}
+};
+
+/* ---------- avvio ---------- */
+precarica();
+idrata(document);
+introInit();
+aggiornaAscolta();
+window.__escape = {S:()=>S, setS:o=>{S=Object.assign(S,o);salva();}, avviaGioco, vaiMappa, cartaTurno, indovinelli, granFinale, vaiFine, turnoFinito, errore:()=>errore(null,'PROVA')};
+</script>
+</body>
+</html>
